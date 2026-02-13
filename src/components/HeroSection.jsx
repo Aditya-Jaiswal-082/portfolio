@@ -362,7 +362,7 @@ export const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          Aditya Jaiswal
+          Jaiswal Aditya
         </Title>
         <Subtitle
           initial={{ opacity: 0, y: -20 }}
@@ -384,7 +384,7 @@ export const HeroSection = () => {
           transition={{ duration: 0.8, delay: 1 }}
         >
           <Button 
-            href="/Aditya Jaiswal D.pdf" 
+            href="/Jaiswal Aditya Resume.pdf" 
             download 
             primary
             whileHover={{ scale: 1.05 }}
@@ -413,7 +413,7 @@ export const HeroSection = () => {
         >
           <ProfileImage
             src={profileImage}
-            alt="Aditya Jaiswal"
+            alt="Jaiswal Aditya"
           />
         </ProfileImageWrapper>
       </ImageContainer>
