@@ -17,7 +17,7 @@ const gradientMove = keyframes`
 
 const Section = styled.section`
   padding: 5rem 2rem;
-  background: linear-gradient(180deg, #16213e 0%, #0a0e27 100%);
+  background: linear-gradient(180deg, var(--bg-alt) 0%, var(--bg) 100%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -61,13 +61,13 @@ const Title = styled(motion.h2)`
   font-size: 3.5rem;
   font-weight: 800;
   margin-bottom: 1rem;
-  color: #f1f5f9;
+  color: var(--text);
   text-align: center;
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  
+
   @media (max-width: 768px) {
     font-size: 2.5rem;
   }
@@ -75,7 +75,7 @@ const Title = styled(motion.h2)`
 
 const Subtitle = styled(motion.p)`
   font-size: 1.2rem;
-  color: #94a3b8;
+  color: var(--text-3);
   text-align: center;
   max-width: 700px;
   margin: 0 auto 4rem;
@@ -92,7 +92,7 @@ const EducationContainer = styled.div`
 `;
 
 const Card = styled(motion.div)`
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(var(--card-rgb), 0.6);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 20px;
@@ -164,7 +164,7 @@ const Degree = styled.h3`
   font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  color: #f1f5f9;
+  color: var(--text);
 
   @media (max-width: 768px) {
     font-size: 1.2rem;
@@ -174,13 +174,13 @@ const Degree = styled.h3`
 const Institution = styled.p`
   font-size: 1.05rem;
   margin-bottom: 0.25rem;
-  color: #cbd5e1;
+  color: var(--text-2);
   font-weight: 500;
 `;
 
 const Location = styled.p`
   font-size: 0.9rem;
-  color: #94a3b8;
+  color: var(--text-3);
   display: flex;
   align-items: center;
   gap: 0.3rem;
@@ -210,7 +210,7 @@ const YearBadge = styled.div`
   border: 1px solid rgba(99, 102, 241, 0.4);
   border-radius: 20px;
   font-size: 1rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 700;
   box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
 `;

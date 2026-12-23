@@ -14,10 +14,12 @@ const CursorDot = styled(motion.div)`
   border-radius: 50%;
   pointer-events: none;
   z-index: 10000;
-  mix-blend-mode: difference;
+  mix-blend-mode: var(--cursor-blend);
 
-  @media (max-width: 1024px) {
-    display: none;
+  display: none;
+
+  @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+    display: block;
   }
 `;
 
@@ -31,45 +33,35 @@ const CursorOutline = styled(motion.div)`
   border-radius: 50%;
   pointer-events: none;
   z-index: 10000;
-  mix-blend-mode: difference;
+  mix-blend-mode: var(--cursor-blend);
 
-  @media (max-width: 1024px) {
-    display: none;
+  display: none;
+
+  @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+    display: block;
   }
 `;
 
 export const CustomCursor = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [mousePosition, setMousePosition] = useState(null);
   const [isHovering, setIsHovering] = useState(false);
 
   useEffect(() => {
     const handleMouseMove = (e) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
+      setIsHovering(Boolean(e.target.closest?.('a, button, [role="button"]')));
     };
-
-    const handleMouseEnter = () => setIsHovering(true);
-    const handleMouseLeave = () => setIsHovering(false);
 
     window.addEventListener('mousemove', handleMouseMove);
-
-    const interactiveElements = document.querySelectorAll('a, button');
-    interactiveElements.forEach((el) => {
-      el.addEventListener('mouseenter', handleMouseEnter);
-      el.addEventListener('mouseleave', handleMouseLeave);
-    });
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      interactiveElements.forEach((el) => {
-        el.removeEventListener('mouseenter', handleMouseEnter);
-        el.removeEventListener('mouseleave', handleMouseLeave);
-      });
-    };
+    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
+
+  if (!mousePosition) return null;
 
   return (
     <>
       <CursorDot
+        initial={false}
         animate={{
           x: mousePosition.x - 4,
           y: mousePosition.y - 4,
@@ -78,6 +70,7 @@ export const CustomCursor = () => {
         transition={{ type: "spring", stiffness: 500, damping: 28 }}
       />
       <CursorOutline
+        initial={false}
         animate={{
           x: mousePosition.x - 20,
           y: mousePosition.y - 20,

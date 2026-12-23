@@ -1,9 +1,11 @@
 // src/components/HeroSection.jsx
 
-import React from "react";
+import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
-import profileImage from '../assets/profile.jpg'; // Add this import
+import profileImage from '../assets/profile.jpg';
+import { audienceContent } from "../content/audienceContent";
+import { profile } from "../content/profile";
 
 const float = keyframes`
   0%, 100% { transform: translateY(0px); }
@@ -25,17 +27,18 @@ const Section = styled.section`
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 3rem;
+  padding: 7rem 3rem 3rem;
   min-height: 100vh;
-  background: linear-gradient(-45deg, #0a0e27, #1a1a2e, #16213e, #0f3460);
+  background: linear-gradient(-45deg, var(--bg), var(--bg-mid), var(--bg-alt), var(--bg-deep));
   background-size: 400% 400%;
   animation: ${gradientShift} 15s ease infinite;
-  color: white;
+  color: var(--text);
   overflow: hidden;
 
   &::before {
     content: '';
     position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
@@ -43,19 +46,19 @@ const Section = styled.section`
     pointer-events: none;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 769px) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
 
   @media (max-width: 768px) {
-    padding: 2rem 1.5rem;
+    padding: 7.5rem 1.5rem 2rem;
     justify-content: center;
   }
 
   @media (max-width: 480px) {
-    padding: 1.5rem 1rem;
+    padding: 7.5rem 1rem 2rem;
   }
 `;
 
@@ -65,7 +68,7 @@ const FloatingShape = styled.div`
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
   backdrop-filter: blur(10px);
   animation: ${float} 6s ease-in-out infinite;
-  
+
   &:nth-child(1) {
     width: 300px;
     height: 300px;
@@ -73,7 +76,7 @@ const FloatingShape = styled.div`
     left: 10%;
     animation-delay: 0s;
   }
-  
+
   &:nth-child(2) {
     width: 200px;
     height: 200px;
@@ -81,7 +84,7 @@ const FloatingShape = styled.div`
     right: 15%;
     animation-delay: 2s;
   }
-  
+
   &:nth-child(3) {
     width: 150px;
     height: 150px;
@@ -97,14 +100,14 @@ const FloatingShape = styled.div`
       top: 5%;
       left: -20%;
     }
-    
+
     &:nth-child(2) {
       width: 150px;
       height: 150px;
       bottom: 10%;
       right: -20%;
     }
-    
+
     &:nth-child(3) {
       display: none;
     }
@@ -117,6 +120,7 @@ const TextContainer = styled(motion.div)`
   z-index: 2;
 
   @media (max-width: 768px) {
+    flex: none;
     max-width: 100%;
     text-align: center;
     margin-bottom: 2rem;
@@ -133,7 +137,7 @@ const Title = styled(motion.h1)`
   -webkit-text-fill-color: transparent;
   background-clip: text;
   animation: ${gradientShift} 3s ease infinite;
-  
+
   @media (max-width: 1024px) {
     font-size: 3rem;
   }
@@ -151,8 +155,8 @@ const Subtitle = styled(motion.h2)`
   font-size: 1.8rem;
   font-weight: 600;
   margin-bottom: 1.5rem;
-  color: #a78bfa;
-  
+  color: var(--accent-text);
+
   @media (max-width: 768px) {
     font-size: 1.5rem;
     margin-bottom: 1rem;
@@ -166,9 +170,9 @@ const Subtitle = styled(motion.h2)`
 const Tagline = styled(motion.p)`
   font-size: 1.3rem;
   margin-bottom: 2rem;
-  color: #cbd5e1;
+  color: var(--text-2);
   line-height: 1.6;
-  
+
   @media (max-width: 768px) {
     font-size: 1.1rem;
     margin-bottom: 1.5rem;
@@ -208,9 +212,9 @@ const Button = styled(motion.a)`
   transition: all 0.3s;
   display: inline-block;
   text-align: center;
-  
-  ${({ primary }) =>
-    primary
+
+  ${({ $primary }) =>
+    $primary
       ? `
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
     color: white;
@@ -223,7 +227,7 @@ const Button = styled(motion.a)`
   `
       : `
     background: transparent;
-    color: white;
+    color: var(--text);
     border: 2px solid #6366f1;
     box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
 
@@ -233,7 +237,7 @@ const Button = styled(motion.a)`
       box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
     }
   `}
-  
+
   &::before {
     content: '';
     position: absolute;
@@ -246,7 +250,7 @@ const Button = styled(motion.a)`
     transform: translate(-50%, -50%);
     transition: width 0.6s, height 0.6s;
   }
-  
+
   &:hover::before {
     width: 300px;
     height: 300px;
@@ -277,12 +281,16 @@ const ImageContainer = styled(motion.div)`
   }
 
   @media (max-width: 768px) {
+    flex: none;
     margin-top: 0;
   }
 `;
 
 const ProfileImageWrapper = styled(motion.div)`
   position: relative;
+  align-self: center;
+  border-radius: 50%;
+  line-height: 0;
   animation: ${glow} 3s ease-in-out infinite;
 `;
 
@@ -293,7 +301,7 @@ const ProfileImage = styled.img`
   border: 4px solid rgba(99, 102, 241, 0.5);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   object-fit: cover;
-  
+
   @media (max-width: 768px) {
     width: 250px;
     height: 250px;
@@ -313,7 +321,8 @@ const Particles = styled.div`
   top: 0;
   left: 0;
   overflow: hidden;
-  
+  pointer-events: none;
+
   span {
     position: absolute;
     width: 4px;
@@ -333,22 +342,25 @@ const Particles = styled.div`
   }
 `;
 
-export const HeroSection = () => {
+const createParticles = () =>
+  Array.from({ length: 20 }, () => ({
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+  }));
+
+export const HeroSection = ({ audience = "dev" }) => {
+  const content = audienceContent[audience] || audienceContent.dev;
+  const [particles] = useState(createParticles);
+
   return (
     <Section>
       <FloatingShape />
       <FloatingShape />
       <FloatingShape />
-      
+
       <Particles>
-        {[...Array(20)].map((_, i) => (
-          <span
-            key={i}
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-          />
+        {particles.map((position, i) => (
+          <span key={i} style={position} />
         ))}
       </Particles>
 
@@ -362,21 +374,21 @@ export const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          Jaiswal Aditya
+          {profile.name}
         </Title>
         <Subtitle
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
         >
-          Full Stack Web Developer | Data Analyst
+          {content.heroSubtitle}
         </Subtitle>
         <Tagline
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.8 }}
         >
-          Building creative and performance-driven digital solutions with modern technologies
+          {content.heroTagline}
         </Tagline>
         <ButtonGroup
           initial={{ opacity: 0, y: 20 }}
@@ -384,9 +396,9 @@ export const HeroSection = () => {
           transition={{ duration: 0.8, delay: 1 }}
         >
           <Button 
-            href="/Jaiswal Aditya Resume.pdf" 
+            href={profile.resumes[audience] || profile.resumes.dev} 
             download 
-            primary
+            $primary
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -413,7 +425,7 @@ export const HeroSection = () => {
         >
           <ProfileImage
             src={profileImage}
-            alt="Jaiswal Aditya"
+            alt={profile.name}
           />
         </ProfileImageWrapper>
       </ImageContainer>

@@ -1,0 +1,326 @@
+import { useEffect, useRef } from "react";
+import { SIZE } from "./Logo";
+import { sampleLogo, sampleShape } from "../particles";
+import { stage } from "../stage";
+
+// One canvas behind the hero text does two things.
+// 1. The AJ logo as particles: they flow around the pointer and close again.
+// 2. Venom: near the name, the pointer grows ink tendrils that stick to the
+//    letters and pull on them. The other text and buttons lean along.
+
+const REACH = 250;
+const TENDRILS = 8;
+const mix = (a, b, t) => a + (b - a) * t;
+const clamp = (t) => Math.max(0, Math.min(1, t));
+const ease = (t) => t * t * (3 - 2 * t);
+
+// Changing role, in milliseconds: turn into the new shape, hold it until the
+// ink has passed, then go back to being the logo.
+const TURN = 260;
+const HOLD = 1350;
+const RETURN = 520;
+const LATE = 700;
+
+
+export default function HeroFx({ theme, role, slot, name, area }) {
+  const ref = useRef(null);
+  const live = useRef({});
+
+  useEffect(() => {
+    const css = getComputedStyle(document.documentElement);
+    live.current.colours = ["--ink", "--coral", "--logo-blue"].map((v) => css.getPropertyValue(v).trim());
+  }, [theme]);
+
+  // Changing role turns the logo into a bar chart or </>, and back again
+  const lastRole = useRef(role);
+  useEffect(() => {
+    if (lastRole.current === role) return;
+    lastRole.current = role;
+    live.current.measure?.();
+    live.current.turnInto?.(role);
+  }, [role]);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas.getContext("2d");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const spots = sampleLogo(innerWidth < 700 ? 2300 : 4600);
+    const parts = spots.map(([hx, hy, colour]) => {
+      const angle = Math.random() * Math.PI * 2;
+      const far = 0.5 + Math.random() * 0.8;
+      return { hx, hy, colour, sx: Math.cos(angle) * far, sy: Math.sin(angle) * far, late: Math.random() * 0.45, x: null, y: 0, vx: 0, vy: 0, seed: Math.random() * 7 };
+    }).sort((a, b) => a.colour - b.colour);
+    const places = { data: sampleShape("data", parts), dev: sampleShape("dev", parts) };
+    let turn = null; // { shape, start } while the logo is something else
+    let last = 0;
+    const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, inside: false };
+    const blob = { x: 0, y: 0, size: 0 };
+    let w = 0;
+    let h = 0;
+    let from;
+    let to;
+    let anchors = [];
+    let letters = [];
+    let pulls = [];
+    let threads = [];
+    let frame = 0;
+    let visible = true;
+
+    const measure = () => {
+      const box = canvas.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      w = box.width;
+      h = box.height;
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const s = slot.current.getBoundingClientRect();
+      const fit = Math.min(s.width / SIZE[0], s.height / SIZE[1]);
+      to = { x: s.left - box.left + s.width / 2, y: s.top - box.top + s.height / 2, k: fit };
+      from = { x: w / 2, y: innerHeight * 0.44, k: (Math.min(w, innerHeight) * 0.5) / SIZE[0] };
+
+      letters = [...name.current.querySelectorAll(".ch")].map((el) => {
+        el.style.transform = "";
+        const r = el.getBoundingClientRect();
+        return { el, x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, w: r.width, h: r.height, dx: 0, dy: 0 };
+      });
+      // Places on each letter where a tendril can stick
+      anchors = letters.flatMap((l, i) =>
+        [[-0.25, -0.12], [0.25, -0.12], [0, 0.04], [-0.25, 0.22], [0.25, 0.22]].map(([ax, ay]) => ({ letter: i, x: l.x + ax * l.w, y: l.y + ay * l.h }))
+      );
+      pulls = [...area.current.querySelectorAll("[data-pull]")].map((el) => {
+        el.style.translate = "";
+        const r = el.getBoundingClientRect();
+        return { el, x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, hw: r.width / 2, hh: r.height / 2, dx: 0, dy: 0 };
+      });
+    };
+
+    const drawLogo = (now, steps) => {
+      const age = turn ? now - turn.start : 0;
+      if (turn && age > HOLD + LATE + RETURN) turn = null;
+      const side = Math.min(SIZE[0], SIZE[1]) * mix(from.k, to.k, ease(stage.home));
+      const home = ease(stage.home);
+      const cx = mix(from.x, to.x, home);
+      const cy = mix(from.y, to.y, home);
+      const k = mix(from.k, to.k, home);
+      const lw = SIZE[0] * k;
+      const lh = SIZE[1] * k;
+      const speed = Math.min(26, Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py));
+      const moveX = pointer.x - pointer.px;
+      const moveY = pointer.y - pointer.py;
+      const radius = Math.max(56, lw * 0.2);
+      const [ink, coral, blue] = live.current.colours;
+      const paint = [ink, coral, blue, "#f2f3f5"];
+      const dot = Math.max(1.5, Math.sqrt((lw * lh * 0.36) / parts.length) * 0.92);
+      let current = -1;
+
+      // parts is sorted by colour, so the fill rarely changes
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        const g = ease(Math.max(0, Math.min(1, (stage.gather * 1.45 - p.late) / 1)));
+        const sway = calm ? 0 : Math.sin(now * 0.0011 + p.seed * 3) * 1.1;
+        let tx = mix(cx + p.sx * w * 0.7, cx + p.hx * lw, g) + sway;
+        let ty = mix(cy + p.sy * h * 0.7, cy + p.hy * lh, g) + sway * 0.7;
+        if (turn) {
+          const m = ease(clamp(age / TURN)) * (1 - ease(clamp((age - HOLD - (p.late / 0.45) * LATE) / RETURN)));
+          const [mx, my] = turn.shape[i];
+          tx = mix(tx, cx + mx * side, m);
+          ty = mix(ty, cy + my * side, m);
+        }
+        if (p.x === null || calm) {
+          p.x = tx;
+          p.y = ty;
+        }
+        // A slow phone draws fewer frames, so it takes more steps in each one
+        for (let n = calm ? 0 : steps; n > 0; n--) {
+          p.vx += (tx - p.x) * 0.06;
+          p.vy += (ty - p.y) * 0.06;
+          // Liquid: particles are pushed out and dragged along by the pointer
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const d = Math.hypot(dx, dy);
+          if (d < radius && d > 0.01) {
+            const f = (1 - d / radius) ** 2;
+            p.vx += (dx / d) * f * 5 + moveX * f * 0.22 - (dy / d) * f * speed * 0.1;
+            p.vy += (dy / d) * f * 5 + moveY * f * 0.22 + (dx / d) * f * speed * 0.1;
+          }
+          p.vx *= 0.8;
+          p.vy *= 0.8;
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+        const size = dot * (0.7 + 0.3 * g) * (1 + Math.min(0.8, Math.hypot(p.vx, p.vy) * 0.03));
+        const shade = p.colour === 0 && p.y < stage.edge ? 3 : p.colour;
+        if (shade !== current) ctx.fillStyle = paint[(current = shade)];
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      }
+    };
+
+    // A strand that is thick at both ends and thin in the middle
+    const strand = (x1, y1, x2, y2, bend, r1, r2, thin) => {
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const nx = -(y2 - y1) / len;
+      const ny = (x2 - x1) / len;
+      const mx = (x1 + x2) / 2 + nx * bend;
+      const my = (y1 + y2) / 2 + ny * bend;
+      ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+      ctx.quadraticCurveTo(mx + nx * thin, my + ny * thin, x2 + nx * r2, y2 + ny * r2);
+      ctx.lineTo(x2 - nx * r2, y2 - ny * r2);
+      ctx.quadraticCurveTo(mx - nx * thin, my - ny * thin, x1 - nx * r1, y1 - ny * r1);
+      ctx.closePath();
+      ctx.moveTo(x2 + r2, y2);
+      ctx.arc(x2, y2, r2, 0, 7);
+    };
+
+    const drawVenom = (now) => {
+      const near = pointer.inside
+        ? anchors
+            .map((a) => ({ a, d: Math.hypot(a.x - pointer.x, a.y - pointer.y) }))
+            .filter((v) => v.d < REACH)
+            .sort((a, b) => a.d - b.d)
+        : [];
+      // Spread the tendrils over different letters before doubling up
+      const used = {};
+      const wanted = near.filter(({ a }) => (used[a.letter] = (used[a.letter] ?? 0) + 1) <= 2).slice(0, TENDRILS).map((v) => v.a);
+      const closeness = near.length ? 1 - near[0].d / REACH : 0;
+
+      blob.size = mix(blob.size, closeness > 0.05 ? 7 + closeness * 15 : 0, 0.14);
+      if (blob.size < 1) {
+        blob.x = pointer.x;
+        blob.y = pointer.y;
+      }
+      blob.x = mix(blob.x, pointer.x, 0.28);
+      blob.y = mix(blob.y, pointer.y, 0.28);
+
+      wanted.forEach((a) => {
+        if (!threads.some((t) => t.a === a)) threads.push({ a, grow: 0, seed: Math.random() * 10 });
+      });
+      threads.forEach((t) => (t.grow = mix(t.grow, wanted.includes(t.a) ? 1 : -0.12, wanted.includes(t.a) ? 0.13 : 0.2)));
+      threads = threads.filter((t) => t.grow > 0);
+
+      const drag = letters.map(() => 0);
+      if (blob.size > 0.6) {
+        ctx.fillStyle = live.current.colours[0];
+        ctx.beginPath();
+        for (const t of threads) {
+          const l = letters[t.a.letter];
+          const ex = mix(blob.x, t.a.x + l.dx, t.grow);
+          const ey = mix(blob.y, t.a.y + l.dy, t.grow);
+          const len = Math.hypot(ex - blob.x, ey - blob.y);
+          const taut = Math.max(0, 1 - len / (REACH * 1.15));
+          const bend = Math.sin(now * 0.006 + t.seed) * (4 + len * 0.13) + Math.sin(now * 0.0021 + t.seed * 3) * len * 0.2;
+          strand(blob.x, blob.y, ex, ey, bend, blob.size * 0.72, (5 + taut * 9) * t.grow, 1 + taut * 3.5);
+          drag[t.a.letter] += t.grow;
+        }
+        ctx.fill("nonzero");
+        // The body, an uneven drop
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const a = (i / 40) * Math.PI * 2;
+          const r = blob.size * (1 + 0.16 * Math.sin(a * 3 + now * 0.007) + 0.1 * Math.sin(a * 5 - now * 0.011));
+          ctx.lineTo(blob.x + Math.cos(a) * r, blob.y + Math.sin(a) * r);
+        }
+        ctx.fill();
+      }
+
+      letters.forEach((l, i) => {
+        const dx = pointer.x - l.x;
+        const dy = pointer.y - l.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const pull = Math.min(1, drag[i] / 2) * Math.max(0, 1 - d / (REACH * 1.5));
+        l.dx = mix(l.dx, (dx / d) * pull * 20, 0.14);
+        l.dy = mix(l.dy, (dy / d) * pull * 20, 0.14);
+        const lean = l.dx * 0.32;
+        l.el.style.transform = Math.abs(l.dx) + Math.abs(l.dy) > 0.05 ? `translate(${l.dx.toFixed(2)}px, ${l.dy.toFixed(2)}px) skewX(${(-lean).toFixed(2)}deg)` : "";
+      });
+      pulls.forEach((p) => {
+        const ox = Math.max(0, Math.abs(pointer.x - p.x) - p.hw);
+        const oy = Math.max(0, Math.abs(pointer.y - p.y) - p.hh);
+        const f = pointer.inside ? Math.max(0, 1 - Math.hypot(ox, oy) / 230) : 0;
+        p.dx = mix(p.dx, Math.max(-1, Math.min(1, (pointer.x - p.x) / 160)) * f * 9, 0.12);
+        p.dy = mix(p.dy, Math.max(-1, Math.min(1, (pointer.y - p.y) / 160)) * f * 9, 0.12);
+        p.el.style.translate = Math.abs(p.dx) + Math.abs(p.dy) > 0.05 ? `${p.dx.toFixed(2)}px ${p.dy.toFixed(2)}px` : "";
+      });
+    };
+
+    const tick = (now) => {
+      const steps = Math.max(1, Math.min(4, Math.round((now - last) / 16.7)));
+      last = now;
+      // A finger that has stopped sending moves is no longer there
+      if (pointer.touch && now - pointer.at > 600) onLeave();
+      ctx.clearRect(0, 0, w, h);
+      drawLogo(now, steps);
+      if (mouse && !calm && stage.home === 1) drawVenom(now);
+      pointer.px = pointer.x;
+      pointer.py = pointer.y;
+      frame = visible && !calm ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const onMove = (e) => {
+      const box = canvas.getBoundingClientRect();
+      pointer.touch = e.pointerType !== "mouse";
+      pointer.at = performance.now();
+      pointer.x = e.clientX - box.left;
+      pointer.y = e.clientY - box.top;
+      if (!pointer.inside) {
+        pointer.px = pointer.x;
+        pointer.py = pointer.y;
+      }
+      pointer.inside = pointer.y < h && pointer.y > 0;
+    };
+    const onLeave = () => {
+      pointer.inside = false;
+      pointer.x = pointer.y = pointer.px = pointer.py = -9999;
+    };
+    const onUp = (e) => e.pointerType !== "mouse" && onLeave();
+
+    measure();
+    const sizes = new ResizeObserver(() => {
+      measure();
+      wake();
+    });
+    sizes.observe(area.current);
+    sizes.observe(slot.current);
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+    });
+    seen.observe(canvas);
+    document.fonts?.ready.then(() => {
+      measure();
+      wake();
+    });
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("pointerdown", onMove, { passive: true });
+    addEventListener("pointerup", onUp);
+    addEventListener("pointercancel", onUp);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    live.current.wake = wake;
+    live.current.measure = measure;
+    live.current.turnInto = (shape) => {
+      if (!calm) turn = { shape: places[shape], start: performance.now() };
+      const box = canvas.getBoundingClientRect();
+      visible = box.bottom > 0 && box.top < innerHeight;
+      wake();
+    };
+    return () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      seen.disconnect();
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onMove);
+      removeEventListener("pointerup", onUp);
+      removeEventListener("pointercancel", onUp);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [slot, name, area]);
+
+  // With motion off the logo is drawn once, so redraw it for a new theme
+  useEffect(() => live.current.wake?.(), [theme]);
+
+  return <canvas ref={ref} className="fx" aria-hidden="true" />;
+}

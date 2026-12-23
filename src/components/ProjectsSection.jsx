@@ -3,27 +3,17 @@
 import React, { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
-
-// Import all project images
-import mindlyticsImg from '../assets/mindlytics.jpg';
-import parcelswiftImg from '../assets/parcelswift.jpg';
-import finotesImg from '../assets/finotes.jpg';
-import mytodoImg from '../assets/mytodo.jpg';
-import ticgridtoeImg from '../assets/ticgridtoe.jpg';
+import { audienceContent } from "../content/audienceContent";
+import { projects } from "../content/projects";
 
 const float = keyframes`
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 `;
 
-const shimmer = keyframes`
-  0% { background-position: -1000px 0; }
-  100% { background-position: 1000px 0; }
-`;
-
 const Section = styled.section`
   padding: 5rem 2rem;
-  background: linear-gradient(180deg, #0a0e27 0%, #16213e 100%);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-alt) 100%);
   min-height: 100vh;
   position: relative;
   overflow: hidden;
@@ -63,7 +53,7 @@ const Title = styled(motion.h2)`
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  
+
   @media (max-width: 768px) {
     font-size: 2.5rem;
   }
@@ -76,7 +66,7 @@ const Title = styled(motion.h2)`
 const Subtitle = styled(motion.p)`
   text-align: center;
   font-size: 1.2rem;
-  color: #94a3b8;
+  color: var(--text-3);
   margin-bottom: 4rem;
   max-width: 600px;
   margin-left: auto;
@@ -110,13 +100,13 @@ const FilterButtons = styled(motion.div)`
 
 const FilterButton = styled(motion.button)`
   padding: 0.75rem 1.5rem;
-  background: ${({ active }) => 
-    active 
+  background: ${({ $active }) => 
+    $active 
       ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' 
       : 'rgba(99, 102, 241, 0.1)'
   };
-  color: white;
-  border: 2px solid ${({ active }) => active ? '#6366f1' : 'rgba(99, 102, 241, 0.3)'};
+  color: ${({ $active }) => ($active ? 'white' : 'var(--text)')};
+  border: 2px solid ${({ $active }) => $active ? '#6366f1' : 'rgba(99, 102, 241, 0.3)'};
   border-radius: 50px;
   font-weight: 600;
   cursor: pointer;
@@ -125,6 +115,7 @@ const FilterButton = styled(motion.button)`
   font-size: 1rem;
 
   &:hover {
+    color: white;
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
     border-color: #6366f1;
     transform: translateY(-2px);
@@ -165,18 +156,20 @@ const ProjectsGrid = styled(motion.div)`
 `;
 
 const Card = styled(motion.div)`
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(var(--card-rgb), 0.5);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(99, 102, 241, 0.2);
   border-radius: 20px;
   padding: 0;
   overflow: hidden;
   position: relative;
-  cursor: pointer;
+  display: flex;
+  flex-direction: column;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 
   &::before {
     content: '';
+    pointer-events: none;
     position: absolute;
     top: 0;
     left: -100%;
@@ -261,6 +254,9 @@ const ProjectImage = styled.img`
 `;
 
 const CardContent = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 1.5rem;
 
   @media (max-width: 768px) {
@@ -276,7 +272,7 @@ const ProjectName = styled.h3`
   font-size: 1.6rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
-  color: #f1f5f9;
+  color: var(--text);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -292,7 +288,7 @@ const ProjectName = styled.h3`
 
 const Description = styled.p`
   font-size: 1rem;
-  color: #94a3b8;
+  color: var(--text-3);
   margin-bottom: 1.25rem;
   line-height: 1.6;
 
@@ -323,7 +319,7 @@ const TechTag = styled.span`
   padding: 0.4rem 0.8rem;
   background: rgba(99, 102, 241, 0.15);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a78bfa;
+  color: var(--accent-text);
   border-radius: 20px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -335,6 +331,7 @@ const TechTag = styled.span`
 `;
 
 const ButtonGroup = styled.div`
+  margin-top: auto;
   display: flex;
   gap: 1rem;
 
@@ -351,10 +348,10 @@ const LinkButton = styled(motion.a)`
   border-radius: 10px;
   font-weight: 600;
   font-size: 0.9rem;
-  color: white;
+  color: ${({ $primary }) => ($primary ? 'white' : 'var(--text)')};
   text-decoration: none;
-  background: ${({ primary }) =>
-    primary
+  background: ${({ $primary }) =>
+    $primary
       ? 'linear-gradient(135deg, #6366f1, #8b5cf6)'
       : 'rgba(99, 102, 241, 0.2)'
   };
@@ -380,62 +377,48 @@ const LinkButton = styled(motion.a)`
   }
 `;
 
-const projects = [
-  {
-    name: "Mindlytics",
-    description: "AI-powered mental wellness platform with chatbots & real-time feedback",
-    techStack: ["Flask", "Python", "HTML", "CSS", "Jinja", "AI/ML"],
-    category: "Full Stack",
-    liveDemo: "https://mindlytics-1.onrender.com",
-    githubRepo: "https://github.com/Aditya-Jaiswal-082/Mindlytics",
-    image: mindlyticsImg,
-  },
-  {
-    name: "Parcel Swift",
-    description: "City-wide parcel delivery web platform with live tracking & role management",
-    techStack: ["React", "Node.js", "MongoDB", "Express","HTML", "CSS"],
-    category: "Full Stack",
-    liveDemo: "https://parcelswift.vercel.app",
-    githubRepo: "https://github.com/Aditya-Jaiswal-082/parcel",
-    image: parcelswiftImg,
-  },
-  {
-    name: "Finotes",
-    description: "Modern note-taking app with React front end and intuitive UI",
-    techStack: ["React", "HTML", "CSS", "JavaScript"],
-    category: "Frontend",
-    liveDemo: "#",
-    githubRepo: "https://github.com/Aditya-Jaiswal-082/Finotes",
-    image: finotesImg,
-  },
-  {
-    name: "MY-TO-DO",
-    description: "Productive to-do tracker with clean design and task management",
-    techStack: ["React", "HTML", "CSS", "LocalStorage"],
-    category: "Frontend",
-    liveDemo: "#",
-    githubRepo: "https://github.com/Aditya-Jaiswal-082/MY-TO-DO",
-    image: mytodoImg,
-  },
-  {
-    name: "Tic-Grid-Toe",
-    description: "Fun React Native tic-tac-toe game with smooth animations",
-    techStack: ["React Native", "Expo", "JavaScript"],
-    category: "Mobile",
-    liveDemo: "https://ticgridtoe.vercel.app",
-    githubRepo: "https://github.com/Aditya-Jaiswal-082/TicTacToeApp-Expo",
-    image: ticgridtoeImg,
-  },
-];
+const PrototypeBadge = styled.div`
+  flex: 1;
+  padding: 0.75rem;
+  text-align: center;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-3);
+  background: rgba(99, 102, 241, 0.05);
+  border: 1px dashed var(--text-4);
+  cursor: default;
 
-export const ProjectsSection = () => {
+  @media (max-width: 768px) {
+    padding: 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: 0.65rem;
+    font-size: 0.8rem;
+  }
+`;
+
+export const ProjectsSection = ({ audience = "dev" }) => {
   const [filter, setFilter] = useState("All");
-  
-  const categories = ["All", "Full Stack", "Frontend", "Mobile"];
-  
+  const content = audienceContent[audience] || audienceContent.dev;
+
+  const categories = ["All", "Data", "Full Stack", "Frontend", "Mobile"];
+
+  // Reorder (never hide) projects based on which audience is active,
+  // and swap in an audience-specific description where one exists.
+  const orderedProjects = content.projectsOrder
+    .map((name) => projects.find((p) => p.name === name))
+    .filter(Boolean)
+    .map((project) => ({
+      ...project,
+      description: content.projectDescriptions[project.name] || project.description,
+    }));
+
   const filteredProjects = filter === "All" 
-    ? projects 
-    : projects.filter(p => p.category === filter);
+    ? orderedProjects 
+    : orderedProjects.filter(p => p.categories.includes(filter));
 
   return (
     <Section id="projects">
@@ -454,7 +437,7 @@ export const ProjectsSection = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          Showcasing my best work in full-stack development and beyond
+          Showcasing my work in data analysis, dashboards, full-stack development, and deployment
         </Subtitle>
 
         <FilterButtons
@@ -466,7 +449,8 @@ export const ProjectsSection = () => {
           {categories.map((category) => (
             <FilterButton
               key={category}
-              active={filter === category}
+              aria-pressed={filter === category}
+              $active={filter === category}
               onClick={() => setFilter(category)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -487,10 +471,15 @@ export const ProjectsSection = () => {
             {filteredProjects.map((project, i) => (
               <Card
                 key={project.name}
+                layout
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
+                transition={{
+                  layout: { duration: 0.6, ease: "easeInOut" },
+                  opacity: { duration: 0.5, delay: i * 0.1 },
+                  y: { duration: 0.5, delay: i * 0.1 },
+                }}
               >
                 <ImageWrapper>
                   <ProjectImage src={project.image} alt={`${project.name} logo`} />
@@ -500,32 +489,49 @@ export const ProjectsSection = () => {
                     {project.name}
                     <span style={{ fontSize: '1.2rem' }}>✨</span>
                   </ProjectName>
-                  <Description>{project.description}</Description>
+                  <AnimatePresence mode="wait">
+                    <Description
+                      key={`${project.name}-${audience}`}
+                      as={motion.p}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {project.description}
+                    </Description>
+                  </AnimatePresence>
                   <TechStack>
                     {project.techStack.map((tech) => (
                       <TechTag key={tech}>{tech}</TechTag>
                     ))}
                   </TechStack>
                   <ButtonGroup>
-                    <LinkButton
-                      href={project.liveDemo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      primary
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      🚀 Live Demo
-                    </LinkButton>
-                    <LinkButton
-                      href={project.githubRepo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      💻 Code
-                    </LinkButton>
+                    {project.liveDemo ? (
+                      <LinkButton
+                        href={project.liveDemo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        $primary
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                      >
+                        🚀 Live Demo
+                      </LinkButton>
+                    ) : (
+                      <PrototypeBadge>{project.statusLabel || "🚧 Not Deployed"}</PrototypeBadge>
+                    )}
+                    {project.githubRepo && (
+                      <LinkButton
+                        href={project.githubRepo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.97 }}
+                      >
+                        💻 Code
+                      </LinkButton>
+                    )}
                   </ButtonGroup>
                 </CardContent>
               </Card>

@@ -1,8 +1,8 @@
 // src/components/Preloader.jsx
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import styled, { keyframes } from "styled-components";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 const spin = keyframes`
   0% { transform: rotate(0deg); }
@@ -15,7 +15,7 @@ const PreloaderContainer = styled(motion.div)`
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #0a0e27, #16213e);
+  background: linear-gradient(135deg, var(--bg), var(--bg-alt));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -44,48 +44,44 @@ const Spinner = styled.div`
 
 const LoadingText = styled(motion.p)`
   margin-top: 2rem;
-  color: #94a3b8;
+  color: var(--text-3);
   font-size: 1.1rem;
   font-weight: 600;
 `;
 
+const MIN_VISIBLE = 500;
+const MAX_WAIT = 2500;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const pageLoaded = () =>
+  document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+
 export const Preloader = ({ onComplete }) => {
-  const [loading, setLoading] = useState(true);
-
+  // Leave as soon as the page has loaded, and never later than MAX_WAIT.
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-      onComplete();
-    }, 2500);
-
-    return () => clearTimeout(timer);
+    let active = true;
+    Promise.all([wait(MIN_VISIBLE), Promise.race([pageLoaded(), wait(MAX_WAIT)])]).then(() => {
+      if (active) onComplete();
+    });
+    return () => {
+      active = false;
+    };
   }, [onComplete]);
 
   return (
-    <AnimatePresence>
-      {loading && (
-        <PreloaderContainer
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <Logo
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, type: "spring" }}
-          >
-            AJ
-          </Logo>
-          <Spinner />
-          <LoadingText
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            Loading Portfolio...
-          </LoadingText>
-        </PreloaderContainer>
-      )}
-    </AnimatePresence>
+    <PreloaderContainer exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+      <Logo
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.5, type: "spring" }}
+      >
+        AJ
+      </Logo>
+      <Spinner />
+      <LoadingText>Loading Portfolio...</LoadingText>
+    </PreloaderContainer>
   );
 };

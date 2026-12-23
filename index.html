@@ -1,15 +1,70 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aditya Jaiswal</title>
+    <meta name="description" content="Aditya Jaiswal, BI and data analyst and full stack developer. Product Analyst at Exxat. Projects in Python, SQL, Power BI, React and FastAPI." />
     <meta name="google-site-verification" content="jlmVpCG6PtQvbZRBVEUf7Xow1_oeT6atfBr4ifpFBcw" />
-    <title>Aditya Jaiswal | Portfolio</title>
+    <meta name="theme-color" content="#08090b" />
+    <link rel="canonical" href="https://jaiswaladitya.vercel.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jaiswaladitya.vercel.app/" />
+    <meta property="og:title" content="Aditya Jaiswal, data analyst and full stack developer" />
+    <meta property="og:description" content="Projects in Python, SQL, Power BI, React and FastAPI." />
+    <meta property="og:image" content="https://jaiswaladitya.vercel.app/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Person","name":"Aditya Jaiswal","jobTitle":"Product Analyst","worksFor":{"@type":"Organization","name":"Exxat"},"alumniOf":"Parul Institute of Technology","address":{"@type":"PostalAddress","addressLocality":"Vadodara","addressRegion":"Gujarat","addressCountry":"IN"},"url":"https://jaiswaladitya.vercel.app/","sameAs":["https://linkedin.com/in/adityajaiswaldev","https://github.com/Aditya-Jaiswal-082"]}
+    </script>
+    <script>
+      // Set the theme before the first paint so the page never flashes.
+      (function () {
+        var saved;
+        try { saved = localStorage.getItem("theme"); } catch (e) { saved = null; }
+        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        var seen;
+        try { seen = sessionStorage.getItem("intro"); } catch (e) { seen = null; }
+        if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-intro", "");
+      })();
+    </script>
+    <style>
+      /* Skeleton shown until the app is ready */
+      html { background: #f3f4f7; }
+      html[data-theme="dark"] { background: #08090b; }
+      html[data-intro], html[data-intro] body { background: #08090b !important; overflow: hidden; }
+      html[data-intro] .sk { display: none; }
+      .sk { max-width: 1240px; margin: 0 auto; padding: 128px 20px 0; }
+      .sk i { display: block; border-radius: 14px; background: linear-gradient(100deg, #dfe3ec 40%, #f3f4f7 50%, #dfe3ec 60%) 0 0 / 250% 100%; animation: sk 1.4s linear infinite; }
+      html[data-theme="dark"] .sk i { background-image: linear-gradient(100deg, #141619 40%, #22252b 50%, #141619 60%); }
+      @keyframes sk { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+      @media (prefers-reduced-motion: reduce) { .sk i { animation: none; } }
+      .sk p { font: 600 20px/1.5 system-ui, sans-serif; color: #0d1b3e; }
+      html[data-theme="dark"] .sk p { color: #f1f3f8; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <noscript>Aditya Jaiswal, BI and data analyst and full stack developer. Please turn on JavaScript to see the portfolio, or visit <a href="https://linkedin.com/in/adityajaiswaldev">LinkedIn</a>.</noscript>
+    <div id="root">
+      <div class="sk" aria-busy="true">
+        <i style="height: 150px"></i>
+        <i style="height: 28px; width: 55%; margin-top: 36px"></i>
+        <i style="height: 28px; width: 42%; margin-top: 14px"></i>
+        <i style="height: 60px; width: 260px; margin-top: 36px; border-radius: 30px"></i>
+      </div>
+    </div>
+    <script>
+      // This source file can't run on a double click. Say so instead of staying blank.
+      if (location.protocol === "file:") {
+        addEventListener("DOMContentLoaded", function () {
+          if (document.querySelector('script[src*="src/main.jsx"], script[src*="/assets/"]')) {
+            document.getElementById("root").innerHTML = '<div class="sk"><p>This file needs a local server. Double-click OPEN-ME.html instead, or run "npm install" and then "npm run dev" in this folder.</p></div>';
+          }
+        });
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

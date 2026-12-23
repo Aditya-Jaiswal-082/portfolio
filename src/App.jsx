@@ -1,85 +1,84 @@
-// src/App.jsx - FINAL VERSION
+import { useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { spreadInk } from "./ink";
+import Nav from "./components/Nav";
+import Hero from "./components/Hero";
+import Services from "./components/Services";
+import Explode from "./components/Explode";
+import Intro from "./components/Intro";
+import Work from "./components/Work";
+import Experience from "./components/Experience";
+import Skills from "./components/Skills";
+import Contact from "./components/Contact";
 
-import React, { useState, useEffect } from "react";
-import { ThemeProvider } from "styled-components";
-import { GlobalStyles } from "./styles/GlobalStyles";
-import { darkTheme, lightTheme } from "./styles/theme";
+const root = document.documentElement;
 
-// Enhancement components
-import { SEO } from "./components/SEO";
-import { Preloader } from "./components/Preloader";
-import { CustomCursor } from "./components/CustomCursor";
-import { ScrollProgress } from "./components/ScrollProgress";
-import { BackToTop } from "./components/BackToTop";
-import { Navbar } from "./components/Navbar";
-import { StatsSection } from "./components/StatsSection";
-import Snowfall from "react-snowfall";
+// index.html decides before the first paint: once per visit, and never for
+// people who ask for less motion.
+// A link ending in ?view=dev or #dev opens on the developer view, so clients
+// and hiring teams can each be sent the right one.
+const firstRole = /[?&]view=dev\b/.test(location.search) || location.hash === "#dev" ? "dev" : "data";
 
-// Main sections
-import { HeroSection } from "./components/HeroSection";
-import { AboutSection } from "./components/AboutSection";
-import { ProjectsSection } from "./components/ProjectsSection";
-import { ExperienceSection } from "./components/ExperienceSection";
-import { EducationSection } from "./components/EducationSection";
-// import { CertificatesSection } from "./components/CertificatesSection";
-import { ContactSection } from "./components/ContactSection";
-import { Footer } from "./components/Footer";
+const playIntro = root.hasAttribute("data-intro");
 
-function App() {
-  const [loading, setLoading] = useState(true);
-  const [theme, setTheme] = useState("dark");
+export default function App() {
+  const [theme, setTheme] = useState(root.dataset.theme === "dark" ? "dark" : "light");
+  const [role, setRole] = useState(firstRole);
+  const [stage, setStage] = useState(playIntro ? "intro" : "site"); // intro, opening, site
+
+  const changeTheme = (origin) => {
+    const next = theme === "dark" ? "light" : "dark";
+    spreadInk(origin, () => {
+      root.dataset.theme = next;
+      setTheme(next);
+    });
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Private windows may refuse storage. The theme still changes.
+    }
+  };
+
+  const reveal = () => {
+    root.removeAttribute("data-intro");
+    setStage("opening");
+  };
+  const endIntro = () => {
+    setStage("site");
+    try {
+      sessionStorage.setItem("intro", "seen");
+    } catch {
+      // It just plays again next time.
+    }
+  };
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") || "dark";
-    setTheme(savedTheme);
-  }, []);
+    document.title = role === "dev" ? "Aditya Jaiswal, full stack developer" : "Aditya Jaiswal, BI and data analyst";
+  }, [role]);
 
-  const toggleTheme = () => {
-    const newTheme = theme === "dark" ? "light" : "dark";
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
+  const changeRole = (next, origin) => {
+    spreadInk(origin, () => setRole(next));
+    try {
+      history.replaceState(null, "", next === "dev" ? "?view=dev" : location.pathname);
+    } catch {
+      // Some previews don't allow changing the address. The view still changes.
+    }
   };
 
   return (
-    
-    <ThemeProvider theme={theme === "dark" ? darkTheme : lightTheme}>
-    {/* <Snowfall
-  style={{
-    position: "fixed",
-    width: "100vw",
-    height: "100vh",
-    zIndex: 9999,
-    pointerEvents: "none",
-  }}
-  snowflakeCount={70}
-  color="pink"
-/> */}
-
-      <GlobalStyles />
-      <SEO />
-      
-      {loading && <Preloader onComplete={() => setLoading(false)} />}
-      
-      {!loading && (
-        <>
-          <CustomCursor />
-          <ScrollProgress />
-          <Navbar theme={theme} toggleTheme={toggleTheme} />
-          <BackToTop />
-          
-          <HeroSection />
-          <StatsSection />
-          <AboutSection />
-          <ProjectsSection />
-          <ExperienceSection />
-          <EducationSection />
-          {/* <CertificatesSection /> */}
-          <ContactSection />
-          <Footer />
-        </>
-      )}
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      {stage !== "site" && <Intro onReveal={reveal} onDone={endIntro} />}
+      <Nav theme={theme} onTheme={changeTheme} />
+      <main inert={stage !== "site"}>
+        <Hero role={role} onRole={changeRole} shown={stage !== "intro"} theme={theme} />
+        {role === "dev" && <Services />}
+        <Explode key={role} role={role} />
+        <Work role={role} onRole={changeRole} />
+        <Experience role={role} />
+        <Skills role={role} />
+        <Contact role={role} />
+      </main>
+      <div className="ink-rim" aria-hidden="true" />
+    </MotionConfig>
   );
 }
-
-export default App;

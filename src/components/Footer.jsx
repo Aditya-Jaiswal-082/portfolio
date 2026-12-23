@@ -3,6 +3,8 @@
 import React from "react";
 import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
+import { audienceContent } from "../content/audienceContent";
+import { contactLinks, externalProps, navItems, profile } from "../content/profile";
 
 const gradientMove = keyframes`
   0% { background-position: 0% 50%; }
@@ -16,10 +18,10 @@ const beat = keyframes`
 `;
 
 const FooterContainer = styled.footer`
-  background: linear-gradient(135deg, #0a0e27, #16213e, #0f3460);
+  background: linear-gradient(135deg, var(--bg), var(--bg-alt), var(--bg-deep));
   background-size: 200% 200%;
   animation: ${gradientMove} 10s ease infinite;
-  color: white;
+  color: var(--text);
   padding: 3rem 2rem;
   position: relative;
   overflow: hidden;
@@ -78,7 +80,7 @@ const BrandName = styled.h3`
 
 const BrandTagline = styled.p`
   font-size: 1rem;
-  color: #94a3b8;
+  color: var(--text-3);
   max-width: 400px;
 `;
 
@@ -91,19 +93,19 @@ const QuickLinks = styled.div`
 const QuickLinksTitle = styled.h4`
   font-size: 1.1rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text);
   margin-bottom: 0.5rem;
 `;
 
 const FooterLink = styled.a`
-  color: #94a3b8;
+  color: var(--text-3);
   text-decoration: none;
   font-size: 0.95rem;
   transition: all 0.3s ease;
   display: inline-block;
 
   &:hover {
-    color: #8b5cf6;
+    color: var(--accent-text);
     transform: translateX(5px);
   }
 `;
@@ -115,7 +117,7 @@ const SocialSection = styled.div`
 const SocialTitle = styled.h4`
   font-size: 1.1rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text);
   margin-bottom: 1rem;
 `;
 
@@ -132,11 +134,11 @@ const SocialIcon = styled(motion.a)`
   justify-content: center;
   width: 50px;
   height: 50px;
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(var(--card-rgb), 0.6);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 12px;
-  color: white;
+  color: var(--text);
   font-size: 1.5rem;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -164,7 +166,7 @@ const BottomSection = styled.div`
 
 const Copyright = styled.p`
   font-size: 0.95rem;
-  color: #94a3b8;
+  color: var(--text-3);
   margin: 0;
 `;
 
@@ -177,7 +179,7 @@ const Heart = styled.span`
 
 const MadeWith = styled.span`
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-4);
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -195,76 +197,54 @@ const TechBadge = styled.span`
   border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 12px;
   font-size: 0.8rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 600;
 `;
 
-export const Footer = () => {
+export const Footer = ({ audience = "dev" }) => {
+  const content = audienceContent[audience] || audienceContent.dev;
+
   return (
     <FooterContainer>
       <FooterContent>
         <TopSection>
           <BrandSection>
-            <BrandName>Aditya Jaiswal</BrandName>
+            <BrandName>{profile.name}</BrandName>
             <BrandTagline>
-              Full Stack Developer passionate about building modern web experiences
+              {content.footerTagline}
             </BrandTagline>
           </BrandSection>
 
           <QuickLinks>
             <QuickLinksTitle>Quick Links</QuickLinksTitle>
-            <FooterLink href="#about">About</FooterLink>
-            <FooterLink href="#projects">Projects</FooterLink>
-            <FooterLink href="#experience">Experience</FooterLink>
-            <FooterLink href="#contact">Contact</FooterLink>
+            {navItems.map((item) => (
+              <FooterLink key={item.label} href={item.href}>{item.label}</FooterLink>
+            ))}
           </QuickLinks>
 
           <SocialSection>
             <SocialTitle>Connect With Me</SocialTitle>
             <SocialLinks>
-              <SocialIcon
-                href="https://github.com/Aditya-Jaiswal-082"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                💻
-              </SocialIcon>
-              <SocialIcon
-                href="https://linkedin.com/in/aditya-j-b949b2242"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                💼
-              </SocialIcon>
-              <SocialIcon
-                href="mailto:adityajaiswal2704@gmail.com"
-                title="Email"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                📧
-              </SocialIcon>
-              <SocialIcon
-                href="tel:+919722404430"
-                title="Phone"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                📱
-              </SocialIcon>
+              {contactLinks.map((link) => (
+                <SocialIcon
+                  key={link.label}
+                  href={link.href}
+                  {...(link.external ? externalProps : {})}
+                  title={link.label}
+                  aria-label={link.label}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  {link.icon}
+                </SocialIcon>
+              ))}
             </SocialLinks>
           </SocialSection>
         </TopSection>
 
         <BottomSection>
           <Copyright>
-            © 2025 Aditya Jaiswal • Built with <Heart>❤️</Heart> and passion
+            © {new Date().getFullYear()} {profile.name} • Built with <Heart>❤️</Heart> and passion
           </Copyright>
           <MadeWith>
             <span>Made with</span>

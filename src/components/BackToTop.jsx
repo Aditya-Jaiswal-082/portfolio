@@ -50,6 +50,7 @@ export const BackToTop = () => {
     <AnimatePresence>
       {isVisible && (
         <Button
+          aria-label="Back to top"
           onClick={scrollToTop}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}

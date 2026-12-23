@@ -1,16 +1,43 @@
-# React + Vite
+# Aditya Jaiswal: portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React, Vite and Framer Motion. Styles are plain CSS.
 
-Currently, two official plugins are available:
+**Just want to look at it?** Double-click `OPEN-ME.html`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev            # work on it locally
+npm run lint           # code check
+npm run build          # the site to deploy, in dist/
+npm run build:single   # one file that opens with a double click, in dist-single/
+```
 
-## React Compiler
+| To change | Edit |
+| --- | --- |
+| Your email | `.env` |
+| All text, projects, links, skills and where you used them | `src/content.js` |
+| Services, the Purakam case study and the three live products (Dev view) | `services`, `caseStudy` and `deliveries` in `src/content.js` |
+| The four result tiles (Data view) | `src/components/Experience.jsx` |
+| Colours and type | the top of `src/styles.css` |
+| The ink spread | `src/ink.js` |
+| The opening counter | `src/components/Intro.jsx` |
+| Particle logo and venom | `src/components/HeroFx.jsx`, `src/particles.js` |
+| Icon menu | `src/components/Nav.jsx` |
+| Liquid headings and section edges | `src/components/Title.jsx`, `src/components/Tide.jsx` |
+| Skills you can throw | `src/useLooseChips.js` |
+| Service drawings | `src/components/ServiceArt.jsx` |
+| DayFlow installing itself | `src/components/Install.jsx` |
+| Logo at the end of the page | `src/components/LogoField.jsx` |
+| Text decoder | `src/components/Decode.jsx` |
+| The scroll story | `src/components/Explode.jsx` |
+| Drawn charts | `src/components/Covers.jsx`, `Dashboard.jsx` |
+| Title and link preview | `index.html` |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The BI and data resume is the only one on the site. It shows only in the Data view.
 
-## Expanding the ESLint configuration
+The opening plays once per visit, can be skipped, and is off for people who ask for less motion.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Two links
+
+- Hiring teams: https://jaiswaladitya.vercel.app
+- Freelance clients: https://jaiswaladitya.vercel.app/?view=dev

@@ -3,6 +3,7 @@
 import React from "react";
 import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
+import { experiences } from "../content/experience";
 
 const pulse = keyframes`
   0%, 100% { transform: scale(1); opacity: 0.8; }
@@ -17,7 +18,7 @@ const gradientMove = keyframes`
 
 const Section = styled.section`
   padding: 5rem 2rem;
-  background: linear-gradient(180deg, #0a0e27 0%, #16213e 100%);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-alt) 100%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -61,13 +62,13 @@ const Title = styled(motion.h2)`
   font-size: 3.5rem;
   font-weight: 800;
   margin-bottom: 1rem;
-  color: #f1f5f9;
+  color: var(--text);
   text-align: center;
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  
+
   @media (max-width: 768px) {
     font-size: 2.5rem;
   }
@@ -75,7 +76,7 @@ const Title = styled(motion.h2)`
 
 const Subtitle = styled(motion.p)`
   font-size: 1.2rem;
-  color: #94a3b8;
+  color: var(--text-3);
   text-align: center;
   max-width: 700px;
   margin: 0 auto 4rem;
@@ -105,7 +106,7 @@ const TimelineLine = styled.div`
 
 const TimelineItem = styled(motion.div)`
   display: flex;
-  justify-content: ${({ align }) => (align === "left" ? "flex-start" : "flex-end")};
+  justify-content: ${({ $align }) => ($align === "left" ? "flex-start" : "flex-end")};
   padding: 2rem 0;
   position: relative;
 
@@ -118,11 +119,10 @@ const TimelineItem = styled(motion.div)`
 const TimelineDot = styled(motion.div)`
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
   width: 24px;
   height: 24px;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  border: 4px solid rgba(30, 41, 59, 0.8);
+  border: 4px solid rgba(var(--card-rgb), 0.8);
   border-radius: 50%;
   z-index: 2;
   box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
@@ -133,7 +133,7 @@ const TimelineDot = styled(motion.div)`
 `;
 
 const Card = styled(motion.div)`
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(var(--card-rgb), 0.6);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 20px;
@@ -162,7 +162,7 @@ const Card = styled(motion.div)`
   }
 
   @media (max-width: 768px) {
-    width: calc(100% - 70px);
+    width: 100%;
   }
 `;
 
@@ -173,7 +173,7 @@ const DateBadge = styled.div`
   border: 1px solid rgba(99, 102, 241, 0.4);
   border-radius: 20px;
   font-size: 0.9rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 600;
   margin-bottom: 1rem;
 `;
@@ -181,13 +181,13 @@ const DateBadge = styled.div`
 const JobTitle = styled.h3`
   font-size: 1.6rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text);
   margin-bottom: 0.5rem;
 `;
 
 const Company = styled.p`
   font-size: 1.1rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 600;
   margin-bottom: 1.5rem;
   display: flex;
@@ -204,7 +204,7 @@ const Description = styled.ul`
   list-style: none;
   padding: 0;
   margin: 0;
-  color: #cbd5e1;
+  color: var(--text-2);
   line-height: 1.8;
 `;
 
@@ -217,7 +217,7 @@ const DescriptionItem = styled.li`
     content: '▹';
     position: absolute;
     left: 0;
-    color: #6366f1;
+    color: var(--accent-text);
     font-weight: bold;
     font-size: 1.2rem;
   }
@@ -226,20 +226,6 @@ const DescriptionItem = styled.li`
     margin-bottom: 0;
   }
 `;
-
-const experiences = [
-  {
-    title: "Asst. Manager",
-    company: "Gita Online Service, Tata Play service center",
-    duration: "Mar 2024 – Aug 2024",
-    description: [
-      "Managed customer queries and coordinated with tech team for timely service delivery",
-      "Handled service operations, inventory management, and daily operational reports",
-      "Improved customer satisfaction scores through efficient problem resolution",
-    ],
-    align: "left",
-  },
-];
 
 export const ExperienceSection = () => {
   return (
@@ -265,8 +251,9 @@ export const ExperienceSection = () => {
         <TimelineContainer>
           <TimelineLine />
           {experiences.map((exp, i) => (
-            <TimelineItem key={i} align={exp.align}>
+            <TimelineItem key={exp.company} $align={i % 2 === 0 ? "left" : "right"}>
               <TimelineDot
+                style={{ x: "-50%" }}
                 initial={{ scale: 0 }}
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true }}
@@ -274,7 +261,7 @@ export const ExperienceSection = () => {
                 whileHover={{ scale: 1.2 }}
               />
               <Card
-                initial={{ opacity: 0, x: exp.align === "left" ? -50 : 50 }}
+                initial={{ opacity: 0, x: i % 2 === 0 ? -50 : 50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.4 }}

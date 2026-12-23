@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import styled, { keyframes } from "styled-components";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { projects } from "../content/projects";
+import { experienceMonths } from "../content/experience";
 
 const gradientMove = keyframes`
   0% { background-position: 0% 50%; }
@@ -12,7 +14,7 @@ const gradientMove = keyframes`
 
 const Section = styled.section`
   padding: 4rem 2rem;
-  background: linear-gradient(180deg, #0a0e27 0%, #16213e 100%);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-alt) 100%);
   position: relative;
   overflow: hidden;
 `;
@@ -31,7 +33,7 @@ const StatsGrid = styled.div`
 `;
 
 const StatCard = styled(motion.div)`
-  background: rgba(30, 41, 59, 0.6);
+  background: rgba(var(--card-rgb), 0.6);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 20px;
@@ -77,90 +79,67 @@ const Number = styled.div`
 
 const Label = styled.div`
   font-size: 1.1rem;
-  color: #94a3b8;
+  color: var(--text-3);
   font-weight: 600;
 `;
 
-const useCountUp = (end, duration = 2000, start = 0) => {
-  const [count, setCount] = useState(start);
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
-    };
-  }, [isVisible]);
+const useCountUp = (end, isVisible, duration = 2000) => {
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (!isVisible) return;
 
-    const increment = end / (duration / 16);
-    let current = start;
+    const startTime = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      setCount(Math.floor(end * progress));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    });
 
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= end) {
-        setCount(end);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(current));
-      }
-    }, 16);
+    return () => cancelAnimationFrame(frame);
+  }, [isVisible, end, duration]);
 
-    return () => clearInterval(timer);
-  }, [isVisible, end, duration, start]);
-
-  return [count, ref];
+  return count;
 };
 
 const stats = [
-  { icon: "🚀", end: 5, label: "Projects Completed", suffix: "" },
-  { icon: "💼", end: 6, label: "Months Experience", suffix: "+" },
+  { icon: "🚀", end: projects.length, label: "Projects Built", suffix: "" },
+  { icon: "💼", end: experienceMonths, label: "Months Experience", suffix: "+" },
   { icon: "💻", end: 10, label: "Technologies", suffix: "+" },
-  { icon: "⭐", end: 100, label: "Commits", suffix: "+" },
+  { icon: "⭐", end: 90, label: "Public GitHub Commits", suffix: "+" },
 ];
+
+const Stat = ({ stat, index }) => {
+  const ref = useRef(null);
+  const isVisible = useInView(ref, { once: true, amount: 0.5 });
+  const count = useCountUp(stat.end, isVisible);
+
+  return (
+    <StatCard
+      ref={ref}
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+    >
+      <Icon>{stat.icon}</Icon>
+      <Number>
+        {count}
+        {stat.suffix}
+      </Number>
+      <Label>{stat.label}</Label>
+    </StatCard>
+  );
+};
 
 export const StatsSection = () => {
   return (
     <Section>
       <Container>
         <StatsGrid>
-          {stats.map((stat, i) => {
-            const [count, ref] = useCountUp(stat.end, 2000);
-            return (
-              <StatCard
-                key={i}
-                ref={ref}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-              >
-                <Icon>{stat.icon}</Icon>
-                <Number>
-                  {count}
-                  {stat.suffix}
-                </Number>
-                <Label>{stat.label}</Label>
-              </StatCard>
-            );
-          })}
+          {stats.map((stat, i) => (
+            <Stat key={stat.label} stat={stat} index={i} />
+          ))}
         </StatsGrid>
       </Container>
     </Section>

@@ -1,13 +1,11 @@
 // src/components/SEO.jsx
 
 import React, { useEffect } from "react";
-<meta name="google-site-verification" content="jlmVpCG6PtQvbZRBVEUf7Xow1_oeT6atfBr4ifpFBcw" />
-
 
 export const SEO = ({
-  title = "Aditya Jaiswal | Full Stack Developer",
-  description = "Full Stack Web Developer specializing in React, Node.js, MongoDB. Building modern, responsive web applications.",
-  keywords = "Full Stack Developer, React Developer, Node.js, MongoDB, Web Developer, Aditya Jaiswal",
+  title = "Aditya Jaiswal | Data Analyst & BI Developer",
+  description = "Computer Science graduate specializing in Big Data Analytics. Skilled in Python, SQL, Power BI, and the full analytics workflow — data collection, cleaning, EDA, visualization, and reporting.",
+  keywords = "Data Analyst, Business Intelligence, Power BI, SQL, Python, Data Analytics, EDA, Data Visualization, Aditya Jaiswal",
   image = "/og-image.jpg",
   url = "https://adityajaiswal.dev"
   

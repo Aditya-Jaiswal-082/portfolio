@@ -1,8 +1,10 @@
 // src/components/AboutSection.jsx
 
 import React, { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
+import { audienceContent } from "../content/audienceContent";
 
 const pulse = keyframes`
   0%, 100% { transform: scale(1); opacity: 0.8; }
@@ -17,7 +19,7 @@ const gradientMove = keyframes`
 
 const Section = styled.section`
   padding: 5rem 2rem;
-  background: linear-gradient(180deg, #16213e 0%, #0a0e27 100%);
+  background: linear-gradient(180deg, var(--bg-alt) 0%, var(--bg) 100%);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -61,13 +63,13 @@ const Title = styled(motion.h2)`
   font-size: 3.5rem;
   font-weight: 800;
   margin-bottom: 1rem;
-  color: #f1f5f9;
+  color: var(--text);
   text-align: center;
   background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  
+
   @media (max-width: 768px) {
     font-size: 2.5rem;
   }
@@ -75,7 +77,7 @@ const Title = styled(motion.h2)`
 
 const Subtitle = styled(motion.p)`
   font-size: 1.2rem;
-  color: #94a3b8;
+  color: var(--text-3);
   text-align: center;
   max-width: 700px;
   margin: 0 auto 1rem;
@@ -84,13 +86,13 @@ const Subtitle = styled(motion.p)`
 
 const Description = styled(motion.p)`
   font-size: 1.1rem;
-  color: #cbd5e1;
+  color: var(--text-2);
   text-align: center;
   max-width: 800px;
   margin: 0 auto 4rem;
   line-height: 1.8;
   padding: 2rem;
-  background: rgba(30, 41, 59, 0.4);
+  background: rgba(var(--card-rgb), 0.4);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(99, 102, 241, 0.2);
   border-radius: 20px;
@@ -100,13 +102,13 @@ const SkillsTitle = styled(motion.h3)`
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 1rem;
-  color: #f1f5f9;
+  color: var(--text);
   text-align: center;
 `;
 
 const SkillsHint = styled(motion.p)`
   font-size: 1rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   text-align: center;
   margin-bottom: 3rem;
   font-weight: 600;
@@ -126,7 +128,7 @@ const SkillsGrid = styled.div`
 `;
 
 const SkillCategory = styled(motion.div)`
-  background: rgba(30, 41, 59, 0.5);
+  background: rgba(var(--card-rgb), 0.5);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(99, 102, 241, 0.2);
   border-radius: 20px;
@@ -134,7 +136,6 @@ const SkillCategory = styled(motion.div)`
   position: relative;
   cursor: pointer;
   transition: all 0.3s ease;
-  z-index: ${({ $expanded }) => ($expanded ? 100 : 1)};
 
   &::before {
     content: '';
@@ -186,7 +187,7 @@ const CategoryIcon = styled.div`
 const CategoryName = styled.h4`
   font-size: 1.6rem;
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text);
 `;
 
 const ExpandIcon = styled.div`
@@ -197,7 +198,7 @@ const ExpandIcon = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-size: 1.5rem;
   font-weight: bold;
   transition: all 0.3s ease;
@@ -224,13 +225,13 @@ const SkillHeader = styled.div`
 `;
 
 const SkillName = styled.span`
-  color: #cbd5e1;
+  color: var(--text-2);
   font-weight: 600;
   font-size: 1rem;
 `;
 
 const SkillPercentage = styled.span`
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 700;
   font-size: 0.9rem;
 `;
@@ -255,26 +256,26 @@ const SkillBarFill = styled(motion.div)`
 
 const Backdrop = styled(motion.div)`
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(5px);
-  z-index: 50;
 `;
 
 const ExpandedCardModal = styled(motion.div)`
-  position: fixed;
-  width: 520px;
-  max-height: 80vh;
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
   overflow-y: auto;
-  z-index: 100;
-  background: rgba(30, 41, 59, 0.98);
-  backdrop-filter: blur(20px);
+  background: rgba(var(--card-rgb), 0.98);
   border: 2px solid rgba(99, 102, 241, 0.6);
   border-radius: 20px;
-  padding: 2.5rem 2.5rem 4rem 2.5rem;
+  padding: 2.5rem;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 
   &::-webkit-scrollbar {
@@ -310,12 +311,7 @@ const ExpandedCardModal = styled(motion.div)`
   }
 
   @media (max-width: 768px) {
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%) !important;
-    width: 90%;
-    max-height: 85vh;
-    padding: 2rem 2rem 3rem 2rem;
+    padding: 2rem 1.5rem;
   }
 `;
 
@@ -329,7 +325,7 @@ const ExpandedSection = styled.div`
 
 const ExpandedTitle = styled.h5`
   font-size: 1.4rem;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-weight: 700;
   margin-bottom: 1.25rem;
   display: flex;
@@ -339,7 +335,7 @@ const ExpandedTitle = styled.h5`
 
 const ExpandedText = styled.p`
   font-size: 1.05rem;
-  color: #cbd5e1;
+  color: var(--text-2);
   line-height: 1.9;
   margin-bottom: 1.25rem;
 `;
@@ -366,14 +362,14 @@ const ProjectItem = styled.div`
 
 const ProjectName = styled.div`
   font-weight: 700;
-  color: #f1f5f9;
+  color: var(--text);
   margin-bottom: 0.75rem;
   font-size: 1.15rem;
 `;
 
 const ProjectDesc = styled.div`
   font-size: 0.95rem;
-  color: #94a3b8;
+  color: var(--text-3);
   line-height: 1.6;
 `;
 
@@ -387,7 +383,7 @@ const HighlightItem = styled.div`
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  color: #cbd5e1;
+  color: var(--text-2);
   font-size: 1rem;
   line-height: 1.7;
   padding: 1rem 1.25rem;
@@ -403,7 +399,8 @@ const HighlightItem = styled.div`
   }
 `;
 
-const CloseButton = styled.div`
+const CloseButton = styled.button`
+  border: none;
   position: absolute;
   top: 1.25rem;
   right: 1.25rem;
@@ -414,7 +411,7 @@ const CloseButton = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8b5cf6;
+  color: var(--accent-text);
   font-size: 1.5rem;
   font-weight: bold;
   cursor: pointer;
@@ -430,10 +427,35 @@ const CloseButton = styled.div`
 
 const skills = [
   {
+    category: "Data Science & Analytics",
+    icon: "📊",
+    description: "Analyzing data end-to-end — cleaning, exploring, modeling, and visualizing — to extract insights and support data-driven decision making.",
+    items: [
+      { name: "Python (Pandas, NumPy)", level: 85 },
+      { name: "SQL", level: 82 },
+      { name: "Power BI & DAX", level: 78 },
+      { name: "Excel (Advanced)", level: 85 },
+      { name: "Statistics & EDA", level: 78 },
+      { name: "Scikit-learn (ML Basics)", level: 72 },
+    ],
+    projects: [
+      { name: "Quick-Commerce Delivery & Refund Analysis", desc: "Tested what drives refunds across 100K orders with Pandas, SQL, and a chi-square test" },
+      { name: "IPL Batting Performance Dashboard", desc: "Cleaned 15,720 batting innings in Pandas and built the Power BI dashboard with DAX" },
+      { name: "Superstore Sales Dashboard", desc: "Tracked sales and profit by region, month, and payment mode in Power BI" },
+    ],
+    highlights: [
+      "Data cleaning, validation, and exploratory analysis (EDA) with Pandas & NumPy",
+      "SQL joins, CTEs, window functions, and aggregations on MySQL, plus Azure Cosmos DB",
+      "Interactive Power BI dashboards with DAX measures, KPI cards, and year-over-year analysis",
+      "Hypothesis testing (chi-square) to check what the data really supports",
+      "Excel with XLOOKUP, INDEX-MATCH, and conditional formatting, automated with openpyxl",
+      "KPI definition and ad-hoc reporting for business questions"
+    ]
+  },
+  {
     category: "Frontend",
     icon: "🎨",
-    position: 0,
-    description: "Building beautiful, responsive, and interactive user interfaces with modern frameworks and best practices.",
+    description: "Building beautiful, responsive, and interactive user interfaces with modern frameworks and best practices — including dashboards for data products.",
     items: [
       { name: "React.js", level: 90 },
       { name: "JavaScript", level: 85 },
@@ -441,13 +463,13 @@ const skills = [
       { name: "Responsive Design", level: 90 },
     ],
     projects: [
-      { name: "Parcel Swift", desc: "Built entire frontend with React, responsive UI, and real-time updates" },
-      { name: "Finotes", desc: "Modern note-taking interface with React hooks and state management" },
-      { name: "MY-TO-DO", desc: "Clean task management UI with React components and LocalStorage" },
+      { name: "Parcel Swift", desc: "Built entire frontend with React, responsive UI, and order tracking" },
+      { name: "DayFlow AJ", desc: "Installable React PWA with custom hooks, Context API, and Recharts dashboards" },
+      { name: "MY-TO-DO", desc: "Simple to-do list in plain HTML, CSS, and JavaScript" },
     ],
     highlights: [
       "Expert in React hooks (useState, useEffect, useContext, custom hooks)",
-      "Component-based architecture for scalable applications",
+      "Component-based architecture for scalable applications, including data dashboards",
       "CSS3 animations, Flexbox, Grid for modern layouts",
       "Mobile-first responsive design approach",
       "Performance optimization with lazy loading and code splitting"
@@ -456,8 +478,7 @@ const skills = [
   {
     category: "Backend",
     icon: "⚙️",
-    position: 1,
-    description: "Designing robust server-side applications with scalable architectures, RESTful APIs, and database management.",
+    description: "Designing robust server-side applications with scalable architectures, RESTful APIs, and database management to serve data and applications alike.",
     items: [
       { name: "Node.js", level: 85 },
       { name: "Express.js", level: 80 },
@@ -466,7 +487,7 @@ const skills = [
     ],
     projects: [
       { name: "Parcel Swift", desc: "Built Node.js backend with Express, MongoDB for delivery tracking system" },
-      { name: "Mindlytics", desc: "Flask backend with Python for AI-powered mental wellness chatbot" },
+      { name: "Mindlytics", desc: "Flask and Python backend with secure login, survey analysis, and a wellness chatbot" },
     ],
     highlights: [
       "RESTful API design with proper HTTP methods and status codes",
@@ -477,44 +498,23 @@ const skills = [
     ]
   },
   {
-    category: "Data Tools",
-    icon: "📊",
-    position: 2,
-    description: "Analyzing and visualizing data to extract insights, create dashboards, and support data-driven decision making.",
-    items: [
-      { name: "Python", level: 80 },
-      { name: "PowerBI", level: 75 },
-      { name: "Excel", level: 85 },
-      { name: "MySQL", level: 78 },
-    ],
-    projects: [
-      { name: "Mindlytics", desc: "Used Python for AI/ML models and data processing" },
-    ],
-    highlights: [
-      "Python libraries: Pandas, NumPy for data manipulation",
-      "Data visualization with Matplotlib and interactive dashboards",
-      "PowerBI for business intelligence and reporting",
-      "Advanced Excel formulas, pivot tables, and macros",
-      "SQL queries for complex data retrieval and analysis"
-    ]
-  },
-  {
-    category: "Others",
+    category: "DevOps & Deployment",
     icon: "🚀",
-    position: 3,
-    description: "Modern development tools and methodologies for efficient workflow, version control, and deployment.",
+    description: "Taking both data pipelines and full-stack applications from local development to live, production-ready deployments.",
     items: [
       { name: "Git & GitHub", level: 90 },
-      { name: "Docker", level: 70 },
+      { name: "Docker", level: 72 },
+      { name: "Cloud Deployment (Render/Vercel)", level: 82 },
       { name: "DSA", level: 75 },
       { name: "UI/UX Design", level: 80 },
     ],
     projects: [
-      { name: "All Projects", desc: "Version control, collaboration, and deployment via GitHub" },
+      { name: "Live Projects", desc: "DayFlow AJ, Parcel Swift, and Tic-Grid-Toe on Vercel; Mindlytics on Render" },
     ],
     highlights: [
       "Git workflows: branching, merging, pull requests, conflict resolution",
-      "Docker containerization for consistent development environments",
+      "Docker containerization for consistent dev, data, and production environments",
+      "Deploying full-stack apps and services to production (Render, Vercel)",
       "Data Structures & Algorithms for optimized solutions",
       "UI/UX principles: user research, wireframing, prototyping",
       "Figma for design mockups and component libraries"
@@ -522,66 +522,45 @@ const skills = [
   },
 ];
 
-export const AboutSection = () => {
-  const [expandedCategory, setExpandedCategory] = useState(null);
-  const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
-  const cardRefs = useRef({});
-  const sectionRef = useRef(null);
+export const AboutSection = ({ audience = "dev" }) => {
+  const content = audienceContent[audience] || audienceContent.dev;
+  // Reorder (never hide) the 4 skill categories based on which audience is active
+  const orderedSkills = content.skillsOrder
+    .map((name) => skills.find((s) => s.category === name))
+    .filter(Boolean);
 
-  // Close modal on scroll away from section
+  const [expandedCategory, setExpandedCategory] = useState(null);
+  const closeButtonRef = useRef(null);
+
+  // While the popup is open: Esc closes it, Tab stays inside it, the page
+  // behind doesn't scroll, and focus returns to the card afterwards.
   useEffect(() => {
-    const handleScroll = () => {
-      if (expandedCategory && sectionRef.current) {
-        const sectionRect = sectionRef.current.getBoundingClientRect();
-        const windowHeight = window.innerHeight;
-        
-        // If section is mostly out of view (more than 50% scrolled away), close modal
-        if (sectionRect.bottom < windowHeight * 0.3 || sectionRect.top > windowHeight * 0.7) {
-          setExpandedCategory(null);
-        }
+    if (!expandedCategory) return;
+
+    const openedFrom = document.activeElement;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setExpandedCategory(null);
+      if (e.key === "Tab") {
+        e.preventDefault();
+        closeButtonRef.current?.focus();
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    document.addEventListener("keydown", handleKeyDown);
+    document.documentElement.style.overflow = "hidden";
+    closeButtonRef.current?.focus({ preventScroll: true });
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.documentElement.style.overflow = "";
+      openedFrom?.focus?.({ preventScroll: true });
+    };
   }, [expandedCategory]);
-
-  const toggleCategory = (category, position) => {
-    if (expandedCategory === category) {
-      setExpandedCategory(null);
-      return;
-    }
-
-    const cardElement = cardRefs.current[category];
-    if (cardElement) {
-      const rect = cardElement.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-      const modalHeight = windowHeight * 0.8;
-      
-      let top, left;
-      
-      if (position === 0 || position === 2) {
-        left = rect.right + 25;
-      } else {
-        left = rect.left - 545;
-      }
-
-      top = rect.top;
-      
-      if (top + modalHeight > windowHeight - 20) {
-        top = Math.max(20, windowHeight - modalHeight - 20);
-      }
-
-      setModalPosition({ top, left });
-    }
-
-    setExpandedCategory(category);
-  };
 
   const expandedSkill = skills.find(s => s.category === expandedCategory);
 
   return (
-    <Section id="about" ref={sectionRef}>
+    <Section id="about">
       <Container>
         <Title
           initial={{ opacity: 0, y: -30 }}
@@ -591,25 +570,28 @@ export const AboutSection = () => {
         >
           About Me
         </Title>
-        <Subtitle
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          Passionate Full Stack Developer | Problem Solver | Tech Enthusiast
-        </Subtitle>
-        <Description
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
-          Detail-oriented Computer Science student specializing in full-stack web
-          development. Experienced in building responsive, user-focused web
-          applications with modern stacks and a passion for clean, efficient
-          digital products. I thrive on turning complex problems into elegant solutions.
-        </Description>
+        <AnimatePresence mode="wait">
+          <Subtitle
+            key={`subtitle-${audience}`}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.4 }}
+          >
+            {content.aboutSubtitle}
+          </Subtitle>
+        </AnimatePresence>
+        <AnimatePresence mode="wait">
+          <Description
+            key={`description-${audience}`}
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+          >
+            {content.aboutDescription}
+          </Description>
+        </AnimatePresence>
 
         <SkillsTitle
           initial={{ opacity: 0, y: 20 }}
@@ -619,7 +601,7 @@ export const AboutSection = () => {
         >
           Technical Skills
         </SkillsTitle>
-        
+
         <SkillsHint
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
@@ -630,15 +612,29 @@ export const AboutSection = () => {
         </SkillsHint>
 
         <SkillsGrid>
-          {skills.map((category, i) => (
+          {orderedSkills.map((category, i) => (
             <SkillCategory
               key={category.category}
-              ref={(el) => (cardRefs.current[category.category] = el)}
+              layout
+              layoutId={`skill-card-${category.category}`}
               initial={{ opacity: 0, y: 50 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.5 + i * 0.1 }}
-              onClick={() => toggleCategory(category.category, category.position)}
+              transition={{
+                layout: { duration: 0.6, ease: "easeInOut" },
+                opacity: { duration: 0.6, delay: 0.5 + i * 0.1 },
+                y: { duration: 0.6, delay: 0.5 + i * 0.1 },
+              }}
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
+              onClick={() => setExpandedCategory(category.category)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setExpandedCategory(category.category);
+                }
+              }}
               $expanded={expandedCategory === category.category}
             >
               <CategoryHeader>
@@ -650,7 +646,7 @@ export const AboutSection = () => {
                   +
                 </ExpandIcon>
               </CategoryHeader>
-              
+
               <SkillsList>
                 {category.items.map((skill, j) => (
                   <SkillItem
@@ -677,82 +673,78 @@ export const AboutSection = () => {
               </SkillsList>
             </SkillCategory>
           ))}
-
-          <AnimatePresence>
-            {expandedCategory && expandedSkill && (
-              <>
-                <Backdrop
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={() => setExpandedCategory(null)}
-                />
-                <ExpandedCardModal
-                  initial={{ 
-                    opacity: 0, 
-                    scale: 0.8,
-                    top: modalPosition.top,
-                    left: modalPosition.left 
-                  }}
-                  animate={{ 
-                    opacity: 1, 
-                    scale: 1,
-                    top: modalPosition.top,
-                    left: modalPosition.left
-                  }}
-                  exit={{ 
-                    opacity: 0, 
-                    scale: 0.8,
-                    top: modalPosition.top,
-                    left: modalPosition.left
-                  }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                >
-                  <CloseButton onClick={() => setExpandedCategory(null)}>
-                    +
-                  </CloseButton>
-
-                  <CategoryHeader style={{ marginBottom: '2.5rem', paddingRight: '2rem' }}>
-                    <CategoryLeft>
-                      <CategoryIcon>{expandedSkill.icon}</CategoryIcon>
-                      <CategoryName>{expandedSkill.category}</CategoryName>
-                    </CategoryLeft>
-                  </CategoryHeader>
-
-                  <ExpandedSection>
-                    <ExpandedTitle>📝 Overview</ExpandedTitle>
-                    <ExpandedText>{expandedSkill.description}</ExpandedText>
-                  </ExpandedSection>
-
-                  <ExpandedSection>
-                    <ExpandedTitle>🚀 Projects Using {expandedSkill.category}</ExpandedTitle>
-                    <ProjectsGrid>
-                      {expandedSkill.projects.map((project, idx) => (
-                        <ProjectItem key={idx}>
-                          <ProjectName>{project.name}</ProjectName>
-                          <ProjectDesc>{project.desc}</ProjectDesc>
-                        </ProjectItem>
-                      ))}
-                    </ProjectsGrid>
-                  </ExpandedSection>
-
-                  <ExpandedSection>
-                    <ExpandedTitle>⭐ Key Expertise</ExpandedTitle>
-                    <HighlightsList>
-                      {expandedSkill.highlights.map((highlight, idx) => (
-                        <HighlightItem key={idx}>
-                          {highlight}
-                        </HighlightItem>
-                      ))}
-                    </HighlightsList>
-                  </ExpandedSection>
-                </ExpandedCardModal>
-              </>
-            )}
-          </AnimatePresence>
         </SkillsGrid>
       </Container>
+
+      {createPortal(
+        <AnimatePresence>
+          {expandedSkill && (
+            <Backdrop
+              key="skill-popup"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setExpandedCategory(null)}
+            >
+              <ExpandedCardModal
+                role="dialog"
+                aria-modal="true"
+                aria-label={expandedSkill.category}
+                onClick={(e) => e.stopPropagation()}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+              >
+                <CloseButton
+                  ref={closeButtonRef}
+                  aria-label="Close"
+                  onClick={() => setExpandedCategory(null)}
+                >
+                  +
+                </CloseButton>
+
+                <CategoryHeader style={{ marginBottom: '2.5rem', paddingRight: '2rem' }}>
+                  <CategoryLeft>
+                    <CategoryIcon>{expandedSkill.icon}</CategoryIcon>
+                    <CategoryName>{expandedSkill.category}</CategoryName>
+                  </CategoryLeft>
+                </CategoryHeader>
+
+                <ExpandedSection>
+                  <ExpandedTitle>📝 Overview</ExpandedTitle>
+                  <ExpandedText>{expandedSkill.description}</ExpandedText>
+                </ExpandedSection>
+
+                <ExpandedSection>
+                  <ExpandedTitle>🚀 Projects Using {expandedSkill.category}</ExpandedTitle>
+                  <ProjectsGrid>
+                    {expandedSkill.projects.map((project, idx) => (
+                      <ProjectItem key={idx}>
+                        <ProjectName>{project.name}</ProjectName>
+                        <ProjectDesc>{project.desc}</ProjectDesc>
+                      </ProjectItem>
+                    ))}
+                  </ProjectsGrid>
+                </ExpandedSection>
+
+                <ExpandedSection>
+                  <ExpandedTitle>⭐ Key Expertise</ExpandedTitle>
+                  <HighlightsList>
+                    {expandedSkill.highlights.map((highlight, idx) => (
+                      <HighlightItem key={idx}>
+                        {highlight}
+                      </HighlightItem>
+                    ))}
+                  </HighlightsList>
+                </ExpandedSection>
+              </ExpandedCardModal>
+            </Backdrop>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </Section>
   );
 };
