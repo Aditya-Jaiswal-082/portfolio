@@ -91,14 +91,15 @@ const projects = {
     logo: parcelLogo,
     name: "ParcelSwift",
     image: parcelswift,
-    imageAlt: "ParcelSwift, showing the package tracking form",
-    short: "City parcel delivery with its own view for customers, agents and admins.",
-    year: "2025",
-    tools: ["React", "Node.js", "Express", "MongoDB", "Google Maps APIs"],
+    imageAlt: "ParcelSwift homepage, with a parcel waiting beside a delivery auto in a small 3D city",
+    short: "Door-to-door parcel delivery, with a 3D city that carries the parcel as you scroll.",
+    year: "2025, rebuilt in 2026",
+    tools: ["React", "Three.js", "Node.js", "Express", "MongoDB", "Google Maps APIs"],
     points: [
-      "Built separate dashboards for customers, agents and admins, with JWT login and role-based access.",
-      "Priced deliveries by distance with the Google Distance Matrix API.",
-      "Tracked each parcel from request to delivery, with email and in-app updates.",
+      "Built a homepage in Three.js where scrolling carries a parcel through a small 3D city.",
+      "Made separate dashboards for customers, agents and admins, with role-based access and two-step login for admins.",
+      "Worked out every price on the server from the real road distance, using the Google Distance Matrix API.",
+      "Covered logins, prices and private details with 28 automated security tests.",
     ],
     live: "https://parcelswift.vercel.app",
     code: `${github}/parcel`,
@@ -207,7 +208,7 @@ export const caseStudy = {
 };
 
 export const deliveries = [
-  { ...projects.parcel, need: "A city delivery service needs different tools for customers, delivery agents and admins.", built: "A dashboard for each of them, prices worked out from the real distance, and tracking from request to doorstep with email updates." },
+  { ...projects.parcel, need: "A city delivery service needs different tools for customers, delivery agents and admins.", built: "A dashboard for each of them, prices from the real road distance, and tracking to the doorstep with email updates. On the homepage, scrolling carries a parcel through a 3D city." },
   { ...projects.mindlytics, need: "People want to understand their mood over time, not fill in one more form.", built: "A short survey that turns into a personal dashboard with history, and a chatbot that answers based on mood." },
 ];
 
@@ -253,7 +254,8 @@ const usedIn = {
   "React Native": "tictac purakam",
   Expo: "tictac purakam",
   "React Router": "parcel",
-  Vite: "dayflow",
+  Vite: "parcel dayflow",
+  "Three.js": "parcel",
   Recharts: "dayflow",
   "Installable web apps": "dayflow",
   "Node.js": "parcel",
@@ -310,7 +312,7 @@ export const roles = {
     other: pick("refiner", "tictac", "refund", "ipl"),
     skills: [
       ["Languages", "JavaScript", "Python", "SQL", "HTML", "CSS"],
-      ["Frontend and mobile", "React", "React Native", "Expo", "React Router", "Vite", "Recharts", "Installable web apps"],
+      ["Frontend and mobile", "React", "React Native", "Expo", "React Router", "Vite", "Three.js", "Recharts", "Installable web apps"],
       ["Backend", "Node.js", "Express", "Flask", "FastAPI", "REST APIs", "Socket.IO", "JWT login", "Role-based access"],
       ["Databases", "PostgreSQL", "MongoDB", "MySQL", "Azure Cosmos DB", "SQLAlchemy"],
       ["Integrations and tools", "Razorpay", "Google sign-in", "Google Maps APIs", "pytest", "Git and GitHub", "Postman", "Vercel", "Render"],

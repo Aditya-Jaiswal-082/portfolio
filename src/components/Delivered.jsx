@@ -53,8 +53,11 @@ export default function Delivered() {
         <div className="deliveries">
           {deliveries.map((p) => (
             <article key={p.name}>
-              <img src={p.logo} alt="" loading="lazy" />
-              <h3>{p.name}</h3>
+              <img className="delivery-shot" src={p.image} alt={p.imageAlt} loading="lazy" />
+              <div className="delivery-name">
+                <img src={p.logo} alt="" loading="lazy" />
+                <h3>{p.name}</h3>
+              </div>
               <p>{p.need}</p>
               <p><b>What I built</b>{p.built}</p>
               <a href={p.live} {...external}>Open live site</a>
