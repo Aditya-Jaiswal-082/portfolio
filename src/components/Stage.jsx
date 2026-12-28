@@ -2,15 +2,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import Cover from "./Covers";
 import { rubber } from "../rubber";
+import { buzz, isTouch, tilt } from "../touch";
+import { whileSeen } from "../motion";
 
 const spring = { type: "spring", stiffness: 210, damping: 27 };
 
-function Card({ project, i, at, lift, width, shift, last, focused, flat, onPress }) {
+function Card({ project, i, at, lift, lean, width, shift, last, focused, flat, onPress }) {
   const d = useTransform(at, (v) => i - v);
   // The whole row leans left at the start and right at the end, so neither side sits empty.
   const x = useTransform(at, (v) => (i - v) * width * 0.7 + (last ? (v / last) * 2 - 1 : 0) * shift);
   const z = useTransform(d, (v) => (flat ? 0 : -Math.abs(v) * 260));
-  const rotateY = useTransform(d, (v) => (flat ? 0 : Math.max(-34, Math.min(34, v * -30))));
+  const rotateY = useTransform([d, lean], ([v, t]) => (flat ? 0 : Math.max(-34, Math.min(34, v * -30)) + t * 9));
   const zIndex = useTransform(d, (v) => 20 - Math.round(Math.abs(v) * 4));
   const shade = useTransform(d, (v) => Math.min(0.62, Math.abs(v) * 0.55));
   const near = useTransform([d, lift], ([v, l]) => Math.max(0, 1 - Math.abs(v)) * l);
@@ -41,6 +43,7 @@ export default function Stage({ projects, onOpen }) {
   const suppressClick = useRef(false);
   const at = useMotionValue(0);
   const lift = useMotionValue(0);
+  const lean = useMotionValue(0); // follows the tilt of the phone
   const flat = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [{ width, shift }, setSize] = useState({ width: 560, shift: 0 });
@@ -57,10 +60,23 @@ export default function Stage({ projects, onOpen }) {
     return () => observer.disconnect();
   }, []);
 
+  // On a phone the first card slides aside once, to show there are more
+  useEffect(() => {
+    if (flat || !isTouch()) return;
+    let shown = false;
+    return whileSeen(box.current, () => {
+      lean.set(tilt.x);
+      if (shown || drag.current || box.current.getBoundingClientRect().top > innerHeight * 0.45) return;
+      shown = true;
+      if (at.get() === 0) animate(at, [0, 0.34, 0], { duration: 1.5, delay: 0.5, ease: "easeInOut" });
+    });
+  }, [at, flat, lean]);
+
   const go = useCallback(
     (next, velocity = 0) => {
       const to = Math.max(0, Math.min(last, next));
       setIndex(to);
+      buzz();
       animate(at, to, flat ? { duration: 0 } : { ...spring, velocity });
     },
     [at, last, flat]
@@ -128,7 +144,7 @@ export default function Stage({ projects, onOpen }) {
     >
       <div ref={box} className="stage-box" style={{ height: width * 0.625 + (width < 420 ? 208 : 164) }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {projects.map((p, i) => (
-          <Card key={p.id} project={p} i={i} at={at} lift={lift} width={width} shift={shift} last={last} focused={i === index} flat={flat} onPress={press} />
+          <Card key={p.id} project={p} i={i} at={at} lift={lift} lean={lean} width={width} shift={shift} last={last} focused={i === index} flat={flat} onPress={press} />
         ))}
       </div>
       <div className="stage-controls">

@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useSpring, useTransform } from "framer
 import { roles } from "../content";
 import { rubber } from "../rubber";
 import { centerOf } from "../ink";
+import { buzz } from "../touch";
 
 const order = ["data", "dev"];
 
@@ -34,6 +35,7 @@ export default function RoleSwitch({ role, onChange }) {
   }, [at, index]);
 
   const choose = (next) => {
+    buzz(12);
     if (next === role) animate(at, index, { type: "spring", stiffness: 260, damping: 18 });
     else onChange(next, centerOf(track.current.querySelectorAll("button")[order.indexOf(next)]));
   };

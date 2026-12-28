@@ -25,6 +25,7 @@ npm run build:single   # one file that opens with a double click, in dist-single
 | Icon menu | `src/components/Nav.jsx` |
 | Liquid headings and section edges | `src/components/Title.jsx`, `src/components/Tide.jsx` |
 | Skills you can throw | `src/useLooseChips.js` |
+| Phone effects: taps, tilt, lit rows | `src/touch.js` |
 | Service drawings | `src/components/ServiceArt.jsx` |
 | DayFlow installing itself | `src/components/Install.jsx` |
 | Logo at the end of the page | `src/components/LogoField.jsx` |

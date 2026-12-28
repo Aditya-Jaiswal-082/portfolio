@@ -131,18 +131,18 @@ const projects = {
   mindlytics: {
     logo: mindlyticsLogo,
     image: mindlytics,
-    imageAlt: "The Mindlytics home page",
+    imageAlt: "Mindlytics, asking how today feels, with Takimo the companion floating over a beach",
     name: "Mindlytics",
-    short: "A wellness app that turns survey answers into a mood dashboard and a chatbot.",
+    short: "A mood companion: check in, talk it through, and see what your better days share.",
     // What the data view says about the same project
-    dataShort: "Collects survey answers and turns them into a mood dashboard with history. Python and Flask.",
+    dataShort: "Turns daily check-ins into mood trends: a 7-day average, and what goes with better days.",
     year: "2025",
-    tools: ["Python", "Flask", "Jinja", "HTML", "CSS"],
+    tools: ["Python", "Flask", "JavaScript", "HTML", "CSS"],
     points: [
-      "Built the full flow in Flask with Jinja templates, from sign-up and login to the results page.",
-      "Collected mood and wellbeing data through an in-app survey.",
-      "Turned the answers into a dashboard where each user can review their results and history.",
-      "Added a chatbot that responds based on the user's mood.",
+      "Turned a long survey into one sentence people fill in: mood, feelings, energy, stress, sleep and support.",
+      "Built a trends page with a 7-day average, the hardest and easiest times of the week, and what goes with better days. It says plainly that a pattern doesn't prove a cause.",
+      "Created Takimo, a 3D companion whose replies change with the person's mood. They come from the app's own program, so chats aren't sent to an AI company.",
+      "Encrypts check-ins, notes and chats before storing them. People can download their data, and closing an account deletes it within 48 hours.",
     ],
     live: "https://mindlytics-1.onrender.com",
     // Add code: `${github}/Mindlytics-1` here once that repo is public.
@@ -217,7 +217,7 @@ export const caseStudy = {
 
 export const deliveries = [
   { ...projects.parcel, need: "A city delivery service needs different tools for customers, delivery agents and admins.", built: "A dashboard for each of them, prices from the real road distance, and tracking to the doorstep with email updates. On the homepage, scrolling carries a parcel through a 3D city." },
-  { ...projects.mindlytics, need: "People want to understand their mood over time, not fill in one more form.", built: "A short survey that turns into a personal dashboard with history, and a chatbot that answers based on mood." },
+  { ...projects.mindlytics, need: "People want to understand their mood, not fill in one more form or hand their feelings to strangers.", built: "A check-in that reads like one sentence, trends that show what better days share, and Takimo, a companion who answers to suit the mood. Everything written is encrypted before it's stored." },
 ];
 
 // The DayFlow feature in the developer view. The QR code opens the live site.
@@ -256,7 +256,7 @@ const usedIn = {
   Pandas: "refund ipl",
   NumPy: "refund ipl",
   openpyxl: "exxat",
-  JavaScript: "exxat parcel dayflow",
+  JavaScript: "exxat parcel dayflow mindlytics",
   HTML: "mindlytics",
   CSS: "mindlytics",
   React: "parcel dayflow refiner",

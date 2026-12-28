@@ -1,3 +1,4 @@
+import { inkTaps } from "./touch";
 import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { spreadInk } from "./ink";
@@ -55,6 +56,8 @@ export default function App() {
   useEffect(() => {
     document.title = role === "dev" ? "Aditya Jaiswal, full stack developer" : "Aditya Jaiswal | BI & Data Analyst in Vadodara";
   }, [role]);
+
+  useEffect(inkTaps, []);
 
   const changeRole = (next, origin) => {
     spreadInk(origin, () => setRole(next));

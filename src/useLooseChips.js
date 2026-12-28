@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { calm, whileSeen } from "./motion";
+import { buzz, isTouch, tilt } from "./touch";
 
 // Makes a list of skills physical. They drop into place, slosh a little when
 // the page scrolls, and can be picked up and thrown. Each one is on a spring
@@ -13,6 +14,8 @@ export function useLooseChips(ref, key) {
       el, x: (Math.random() - 0.5) * 120, y: -120 - Math.random() * 260, r: (Math.random() - 0.5) * 70, vx: 0, vy: 0, vr: 0, w: 0, cx: 0, cy: 0, give: 0.6 + Math.random() * 0.8, still: false,
     }));
     let start = 0;
+    // Fingers scroll faster and hide more, so phones get a stronger reaction
+    const strong = isTouch() ? 2 : 1;
     let held = null;
     let threw = false;
     chips.forEach((c) => (c.el.style.opacity = 0));
@@ -50,7 +53,9 @@ export function useLooseChips(ref, key) {
           c.y = held.y;
           c.r += (Math.max(-14, Math.min(14, c.vx * 1.4)) - c.r) * 0.2;
         } else {
-          c.vy -= Math.max(-60, Math.min(60, moved)) * 0.035 * c.give;
+          c.vy -= Math.max(-60, Math.min(60, moved)) * 0.035 * strong * c.give;
+          c.vx += tilt.x * 0.7 * c.give;
+          c.vy += tilt.y * 0.5 * c.give;
           c.vr += moved * 0.012 * (c.give - 1);
           c.vx = (c.vx - c.x * 0.045) * 0.86;
           c.vy = (c.vy - c.y * 0.045) * 0.86;
@@ -82,6 +87,7 @@ export function useLooseChips(ref, key) {
       if (!held.moved && Math.hypot(held.x - held.chip.x, held.y - held.chip.y) > 7) {
         held.moved = true;
         held.chip.el.classList.add("held");
+        buzz();
       }
       if (!held.moved) {
         held.x = held.chip.x;
@@ -92,7 +98,7 @@ export function useLooseChips(ref, key) {
       if (held?.id !== e.pointerId) return;
       held.chip.el.classList.remove("held");
       threw = held.moved;
-      if (!threw) shove(held.chip, 230, 9); // a tap sends a ripple through the rest
+      if (!threw) shove(held.chip, 230, 9 * (strong > 1 ? 1.5 : 1)); // a tap sends a ripple through the rest
       held = null;
     };
     // Letting go of a thrown chip is not a click

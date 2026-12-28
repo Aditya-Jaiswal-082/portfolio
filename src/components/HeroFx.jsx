@@ -3,6 +3,7 @@ import { SIZE } from "./Logo";
 import { onScreen, whenSeen } from "../motion";
 import { sampleLogo, sampleShape } from "../particles";
 import { stage } from "../stage";
+import { isTouch, tilt } from "../touch";
 
 // One canvas behind the hero text does two things.
 // 1. The AJ logo as particles: they flow around the pointer and close again.
@@ -14,6 +15,13 @@ const TENDRILS = 8;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (t) => Math.max(0, Math.min(1, t));
 const ease = (t) => t * t * (3 - 2 * t);
+
+// On a phone nothing hovers, so the effects play by themselves: an unseen
+// finger circles inside the logo, then runs along the name. Milliseconds.
+const GUIDE = { wait: 900, logo: 5200, move: 900, name: 4600, rest: 1900 };
+const LOOP = GUIDE.logo + GUIDE.move + GUIDE.name + GUIDE.rest;
+// After a real touch, wait this long before playing again
+const QUIET = 2600;
 
 // Changing role, in milliseconds: turn into the new shape, hold it until the
 // ink has passed, then go back to being the logo.
@@ -56,6 +64,11 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     let turn = null; // { shape, start } while the logo is something else
     let last = 0;
     const pointer = { x: -9999, y: -9999, px: -9999, py: -9999, inside: false };
+    const touch = isTouch();
+    let guideFrom = 0; // when the unseen finger started
+    let linger = 0; // keeps a tap going for a moment after the finger lifts
+    let lastY = scrollY;
+    let slosh = 0;
     const blob = { x: 0, y: 0, size: 0 };
     let w = 0;
     let h = 0;
@@ -69,7 +82,7 @@ export default function HeroFx({ theme, role, slot, name, area }) {
 
     const measure = () => {
       const box = canvas.getBoundingClientRect();
-      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const ratio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2);
       w = box.width;
       h = box.height;
       canvas.width = Math.round(w * ratio);
@@ -123,6 +136,9 @@ export default function HeroFx({ theme, role, slot, name, area }) {
         const orbit = calm ? 0 : lw * 0.004;
         let tx = mix(cx + p.sx * w * 0.7, cx + p.hx * lw, g) + Math.cos(spin) * orbit;
         let ty = mix(cy + p.sy * h * 0.7, cy + p.hy * lh, g) + Math.sin(spin) * orbit;
+        // Scrolling makes the particles slosh, and tilting the phone shifts them
+        tx += tilt.x * lw * 0.05 * (0.4 + p.late * 2);
+        ty += (tilt.y * lh * 0.04 - slosh * 0.9) * (0.4 + p.late * 2.4);
         if (turn) {
           const m = ease(clamp(age / TURN)) * (1 - ease(clamp((age - HOLD - (p.late / 0.45) * LATE) / RETURN)));
           const [mx, my] = turn.shape[i];
@@ -187,18 +203,21 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     };
 
     const drawVenom = (now) => {
+      // Finer and shorter on a phone, so the name stays readable
+      const fine = touch ? 0.36 : 1;
+      const reach = REACH * (touch ? 0.36 : 1);
       const near = pointer.inside
         ? anchors
             .map((a) => ({ a, d: Math.hypot(a.x - pointer.x, a.y - pointer.y) }))
-            .filter((v) => v.d < REACH)
+            .filter((v) => v.d < reach)
             .sort((a, b) => a.d - b.d)
         : [];
       // Spread the tendrils over different letters before doubling up
       const used = {};
-      const wanted = near.filter(({ a }) => (used[a.letter] = (used[a.letter] ?? 0) + 1) <= 2).slice(0, TENDRILS).map((v) => v.a);
-      const closeness = near.length ? 1 - near[0].d / REACH : 0;
+      const wanted = near.filter(({ a }) => (used[a.letter] = (used[a.letter] ?? 0) + 1) <= 2).slice(0, touch ? 6 : TENDRILS).map((v) => v.a);
+      const closeness = near.length ? 1 - near[0].d / reach : 0;
 
-      blob.size = mix(blob.size, closeness > 0.05 ? 7 + closeness * 15 : 0, 0.14);
+      blob.size = mix(blob.size, closeness > 0.05 ? (7 + closeness * 15) * fine : 0, 0.14);
       if (blob.size < 1) {
         blob.x = pointer.x;
         blob.y = pointer.y;
@@ -221,9 +240,9 @@ export default function HeroFx({ theme, role, slot, name, area }) {
           const ex = mix(blob.x, t.a.x + l.dx, t.grow);
           const ey = mix(blob.y, t.a.y + l.dy, t.grow);
           const len = Math.hypot(ex - blob.x, ey - blob.y);
-          const taut = Math.max(0, 1 - len / (REACH * 1.15));
-          const bend = Math.sin(now * 0.006 + t.seed) * (4 + len * 0.13) + Math.sin(now * 0.0021 + t.seed * 3) * len * 0.2;
-          strand(blob.x, blob.y, ex, ey, bend, blob.size * 0.72, (5 + taut * 9) * t.grow, 1 + taut * 3.5);
+          const taut = Math.max(0, 1 - len / (reach * 1.15));
+          const bend = Math.sin(now * 0.006 + t.seed) * (4 * fine + len * 0.13) + Math.sin(now * 0.0021 + t.seed * 3) * len * 0.2;
+          strand(blob.x, blob.y, ex, ey, bend, blob.size * 0.72, (5 + taut * 9) * fine * t.grow, (1 + taut * 3.5) * Math.max(0.5, fine));
           drag[t.a.letter] += t.grow;
         }
         ctx.fill("nonzero");
@@ -241,12 +260,14 @@ export default function HeroFx({ theme, role, slot, name, area }) {
         const dx = pointer.x - l.x;
         const dy = pointer.y - l.y;
         const d = Math.hypot(dx, dy) || 1;
-        const pull = Math.min(1, drag[i] / 2) * Math.max(0, 1 - d / (REACH * 1.5));
-        l.dx = mix(l.dx, (dx / d) * pull * 20, 0.14);
-        l.dy = mix(l.dy, (dy / d) * pull * 20, 0.14);
+        const pull = Math.min(1, drag[i] / 2) * Math.max(0, 1 - d / (reach * 1.5));
+        l.dx = mix(l.dx, (dx / d) * pull * 20 * (touch ? 0.6 : 1), 0.14);
+        l.dy = mix(l.dy, (dy / d) * pull * 20 * (touch ? 0.6 : 1), 0.14);
         const lean = l.dx * 0.32;
         l.el.style.transform = Math.abs(l.dx) + Math.abs(l.dy) > 0.05 ? `translate(${l.dx.toFixed(2)}px, ${l.dy.toFixed(2)}px) skewX(${(-lean).toFixed(2)}deg)` : "";
       });
+      // Buttons hold still under a thumb
+      if (touch) return;
       pulls.forEach((p) => {
         const ox = Math.max(0, Math.abs(pointer.x - p.x) - p.hw);
         const oy = Math.max(0, Math.abs(pointer.y - p.y) - p.hh);
@@ -257,12 +278,61 @@ export default function HeroFx({ theme, role, slot, name, area }) {
       });
     };
 
+    // Moves the unseen finger. It gives way at once to a real one.
+    const guide = (now) => {
+      if (!touch || stage.home !== 1) return;
+      if (linger && now > linger) {
+        linger = 0;
+        onLeave();
+        guideFrom = now + QUIET;
+      }
+      if (pointer.real || turn) {
+        guideFrom = Math.max(guideFrom, now + (turn ? 700 : QUIET));
+        if (turn && !pointer.real) onLeave();
+        return;
+      }
+      guideFrom ||= now + GUIDE.wait;
+      const t = (now - guideFrom) % LOOP;
+      if (now < guideFrom || t > LOOP - GUIDE.rest) {
+        if (pointer.inside) onLeave();
+        return;
+      }
+      const lw = SIZE[0] * to.k;
+      const lh = SIZE[1] * to.k;
+      const turnAt = (ms) => ({ x: to.x + Math.sin(ms * 0.0011) * lw * 0.3, y: to.y + Math.sin(ms * 0.0022 + 0.6) * lh * 0.24 });
+      const alongName = (u) => {
+        const place = u * (letters.length - 1);
+        const a = letters[Math.floor(place)];
+        const b = letters[Math.min(letters.length - 1, Math.floor(place) + 1)];
+        const f = ease(place % 1);
+        return { x: mix(a.x, b.x, f), y: mix(a.y, b.y, f) + letters[0].h * (0.62 + 0.1 * Math.sin(now * 0.003)) };
+      };
+      let at;
+      if (t < GUIDE.logo) at = turnAt(t);
+      else if (t < GUIDE.logo + GUIDE.move) {
+        const f = ease((t - GUIDE.logo) / GUIDE.move);
+        const a = turnAt(GUIDE.logo);
+        const b = alongName(0);
+        at = { x: mix(a.x, b.x, f), y: mix(a.y, b.y, f) };
+      } else at = alongName(clamp((t - GUIDE.logo - GUIDE.move) / GUIDE.name));
+      if (!pointer.inside) {
+        pointer.px = at.x;
+        pointer.py = at.y;
+      }
+      pointer.x = at.x;
+      pointer.y = at.y;
+      pointer.inside = true;
+    };
+
     const tick = (now) => {
+      guide(now);
+      slosh = mix(slosh, touch ? Math.max(-40, Math.min(40, scrollY - lastY)) : 0, 0.18);
+      lastY = scrollY;
       const steps = Math.max(1, Math.min(4, Math.round((now - last) / 16.7)));
       last = now;
       ctx.clearRect(0, 0, w, h);
       drawLogo(now, steps);
-      if (mouse && !calm && stage.home === 1) drawVenom(now);
+      if ((mouse || touch) && !calm && stage.home === 1) drawVenom(now);
       pointer.px = pointer.x;
       pointer.py = pointer.y;
       frame = !calm && onScreen(canvas) ? requestAnimationFrame(tick) : 0;
@@ -274,6 +344,8 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     const onMove = (e) => {
       const box = canvas.getBoundingClientRect();
       pointer.touch = e.pointerType !== "mouse";
+      pointer.real = true;
+      linger = 0;
       pointer.x = e.clientX - box.left;
       pointer.y = e.clientY - box.top;
       if (!pointer.inside) {
@@ -284,9 +356,16 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     };
     const onLeave = () => {
       pointer.inside = false;
+      pointer.real = false;
       pointer.x = pointer.y = pointer.px = pointer.py = -9999;
     };
-    const onUp = (e) => e.pointerType !== "mouse" && onLeave();
+    // A lifted finger also counts as leaving the page, but onUp handles that
+    const onAway = (e) => e.pointerType === "mouse" && onLeave();
+    const onUp = (e) => {
+      if (e.pointerType === "mouse") return;
+      if (e.type === "pointercancel" || !pointer.inside) onLeave();
+      else linger = performance.now() + 1500;
+    };
 
     measure();
     const sizes = new ResizeObserver(() => {
@@ -304,7 +383,7 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     addEventListener("pointerdown", onMove, { passive: true });
     addEventListener("pointerup", onUp);
     addEventListener("pointercancel", onUp);
-    document.documentElement.addEventListener("pointerleave", onLeave);
+    document.documentElement.addEventListener("pointerleave", onAway);
     live.current.wake = wake;
     live.current.measure = measure;
     live.current.turnInto = (shape) => {
@@ -320,7 +399,7 @@ export default function HeroFx({ theme, role, slot, name, area }) {
       removeEventListener("pointerdown", onMove);
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
+      document.documentElement.removeEventListener("pointerleave", onAway);
     };
   }, [slot, name, area]);
 

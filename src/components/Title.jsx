@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef } from "react";
+import { isTouch } from "../touch";
 import { calm, pointerNow, whileSeen } from "../motion";
 
 // A section heading made of liquid letters. They pour in the first time they
@@ -11,6 +12,7 @@ export default function Title({ children, className = "" }) {
     const el = ref.current;
     const letters = [...el.querySelectorAll(".tl")].map((node) => ({ node, s: -1, v: 0 }));
     let start = 0;
+    const swell = isTouch() ? 0.62 : 0.4;
     letters.forEach((l) => (l.node.style.transform = "scaleY(0)"));
     const stop = whileSeen(el, (now, moved) => {
       const box = el.getBoundingClientRect();
@@ -25,7 +27,7 @@ export default function Title({ children, className = "" }) {
         if (!start || now - start < i * 34) want = -1;
         else {
           if (pointer) want += 0.42 * Math.exp(-(((x - pointer.x) / 95) ** 2) - ((y - pointer.y) / 90) ** 2);
-          want += rush * 0.4 * Math.exp(-(((x - box.left - wave) / 110) ** 2));
+          want += rush * swell * Math.exp(-(((x - box.left - wave) / 110) ** 2));
         }
         l.v = (l.v + (want - l.s) * 0.13) * 0.8;
         l.s += l.v;

@@ -4,6 +4,7 @@ import Dashboard from "./Dashboard";
 import Tide from "./Tide";
 import Title from "./Title";
 import mindlytics from "../assets/mindlytics.webp";
+import takimo from "../assets/mindlytics-takimo.webp";
 
 const rows = [
   ["fullName", "runs", "ballsFaced", "sixes", "strikeRate"],
@@ -28,27 +29,21 @@ const stories = {
   dev: {
     title: "How Mindlytics works",
     layers: [
-      ["Survey", "Asks each user about their mood and wellbeing.",
-        <svg key="a" viewBox="0 0 480 300">
-          {[-16, -8, 0, 8, 16].map((smile, i) => (
-            <g key={smile} transform={`translate(${64 + i * 88} 150)`} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round">
-              <circle r="34" fill={i === 3 ? "#ff5a48" : "none"} />
-              <path d="M-12 -9v1M12 -9v1" strokeWidth="8" />
-              <path d={`M-14 ${13 - smile / 2}Q0 ${13 + smile / 1.2} 14 ${13 - smile / 2}`} />
+      ["Check in", "Mood, energy, stress, sleep and support, in one sentence.",
+        <p key="a" className="slab-say">Today feels <b>good</b> and I&apos;m <b>calm</b>. My energy is <b>high</b> and stress is <b>low</b>. I slept <b>8 hours</b>.</p>],
+      ["Trends", "Finds what goes with better days, from every check-in.",
+        <svg key="b" viewBox="0 0 480 300" fill="currentColor">
+          {[["Good energy", 1.8], ["Low stress", 1.7], ["7+ hours of sleep", 1.5], ["Friends", 1.4]].map(([label, v], i) => (
+            <g key={label} transform={`translate(34 ${38 + i * 62})`}>
+              <text y="14" fontSize="21" fontWeight="650">{label}</text>
+              <text x="412" y="14" fontSize="21" fontWeight="750" textAnchor="end">+{v}</text>
+              <rect y="25" width="412" height="13" rx="6.500" opacity="0.25" />
+              <rect y="25" width={v * 206} height="13" rx="6.500" fill="#ff5a48" />
             </g>
           ))}
         </svg>],
-      ["Dashboard and history", "Turns the answers into results each user can look back on.",
-        <svg key="b" viewBox="0 0 480 300" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M50 50V250H430" strokeWidth="4" opacity="0.5" />
-          <path d="M72 206L132 168L192 186L252 122L312 140L372 92L420 104" strokeWidth="9" />
-        </svg>],
-      ["Chatbot", "Replies based on the user's mood.",
-        <svg key="c" viewBox="0 0 480 300" fill="currentColor">
-          <path d="M64 58H270a18 18 0 0 1 18 18v34a18 18 0 0 1-18 18H98l-34 26V76a18 18 0 0 1 0-18Z" />
-          <path d="M416 166H196a18 18 0 0 0-18 18v40a18 18 0 0 0 18 18h186l34 26V184a18 18 0 0 0 0-18Z" opacity="0.55" />
-        </svg>],
-      ["Website", "Flask runs it and Jinja templates build every page.", <img key="d" src={mindlytics} alt="" />],
+      ["Takimo", "A companion whose replies change with your mood.", <img key="c" src={takimo} alt="" />],
+      ["App", "One calm place. What you write is encrypted before it's stored.", <img key="d" src={mindlytics} alt="" />],
     ],
   },
 };
@@ -83,7 +78,8 @@ export default function Explode({ role }) {
     // Spread the layers as far as the height of the screen allows.
     const sync = () => {
       const roomy = innerWidth > 820;
-      const free = roomy ? innerHeight - 500 : innerHeight - 520;
+      // Tall phones also show a line of text for every layer
+      const free = innerHeight - (roomy ? 500 : innerHeight >= 780 ? 690 : 520);
       setSize({ wide: roomy, gap: Math.max(38, Math.min(140, free / 2.5)) });
     };
     sync();

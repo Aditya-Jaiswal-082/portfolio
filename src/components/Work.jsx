@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { lightMiddle } from "../touch";
 import Tide from "./Tide";
 import Title from "./Title";
 import Stage from "./Stage";
@@ -12,6 +13,8 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 export default function Work({ role, onRole }) {
   const [open, setOpen] = useState(null);
   const view = roles[role];
+  const rows = useRef(null);
+  useEffect(() => lightMiddle(rows.current), [role]);
   const next = role === "data" ? "dev" : "data";
   return (
     <section id="work" className="work">
@@ -20,7 +23,7 @@ export default function Work({ role, onRole }) {
       <Stage key={role} projects={view.main} onOpen={(project, from) => setOpen({ project, from })} />
       <div className="wrap other">
         <h3>Other work</h3>
-        <ul>
+        <ul ref={rows}>
           {view.other.map((p) => (
             <li key={p.id}>
               {p.logo ? <img src={p.logo} alt="" loading="lazy" /> : <span className="thumb" aria-hidden="true"><Cover project={p} /></span>}
