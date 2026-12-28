@@ -36,10 +36,10 @@ function Results() {
           <Play as="article" className="tile tile-navy">{(run) => (<>
             <h4><b><Count to={69} run={run} />%</b> <span>less effort</span></h4>
             <div key={run} className="bars">
-              <Bar label="Before" value="~32 days" share={100} />
-              <Bar label="After" value="~10 days" share={31} hot />
+              <Bar label="Before" value="32 days" share={100} />
+              <Bar label="After" value="10 days" share={31} hot />
             </div>
-            <p>My estimate for ~80,000 mapping and attribute records. JavaScript scripts read the files and validate each entry, and the whole team now reuses them.</p>
+            <p>My estimate for about 80,000 mapping and attribute records. JavaScript scripts read the files and validate each entry, and the whole team now reuses them.</p>
           </>)}</Play>
           <Play as="article" className="tile">{(run) => (<>
             <h4><b><Count to={40} run={run} />%</b> <span>more output</span></h4>
@@ -47,7 +47,7 @@ function Results() {
               <Bar label="Before" value="1,200" share={71} />
               <Bar label="After" value="1,680" share={100} hot />
             </div>
-            <p>Mappings per 480 minutes, across ~19,800 mappings. A Python script (openpyxl) standardises each client&apos;s Excel workbook.</p>
+            <p>Mappings per 8-hour day, across about 19,800 mappings. A Python script (openpyxl) standardises each client&apos;s Excel workbook.</p>
           </>)}</Play>
           <Play as="article" className="tile">{(run) => (<>
             <h4><b><Count to={14} run={run} /></b> <span>automated checks</span></h4>
@@ -59,9 +59,9 @@ function Results() {
             <p>They compare each workbook with its source file. A separate sheet flags unclear entries, so there is less to review by hand.</p>
           </>)}</Play>
           <Play as="article" className="tile tile-coral">{(run) => (<>
-            <h4>80–90% <span>on time</span></h4>
+            <h4><b><Count to={90} run={run} />%</b> <span>on time</span></h4>
             <div key={run} className="tickets" aria-hidden="true">
-              {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 0.08}s` }} className={i < 8 ? "full" : i === 8 ? "part" : ""} />)}
+              {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 0.08}s` }} className={i < 9 ? "full" : ""} />)}
             </div>
             <p>Client onboarding tickets closed within the 14-working-day target, at about two a week. I scope each one with the client.</p>
           </>)}</Play>

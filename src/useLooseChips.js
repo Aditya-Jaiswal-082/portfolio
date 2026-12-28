@@ -106,7 +106,7 @@ export function useLooseChips(ref, key) {
     place();
     const sizes = new ResizeObserver(place);
     sizes.observe(area);
-    const stop = whileSeen(area, step, "0px");
+    const stop = whileSeen(area, step, 0);
     area.addEventListener("pointerdown", onDown);
     area.addEventListener("click", onClick, true);
     addEventListener("pointermove", onMove);

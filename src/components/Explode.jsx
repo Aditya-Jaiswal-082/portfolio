@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { easeInOut, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import Dashboard from "./Dashboard";
+import Tide from "./Tide";
 import Title from "./Title";
 import mindlytics from "../assets/mindlytics.webp";
 
@@ -19,8 +20,8 @@ const stories = {
         <table key="t"><tbody>{rows.map((r) => <tr key={r[0]}>{r.map((c) => <td key={c}>{c}</td>)}</tr>)}</tbody></table>],
       ["Cleaned in Pandas", "Unused columns dropped, types fixed, duplicates removed.",
         <pre key="p">{`df = df.drop(columns=[\n  "link", "commentary",\n  "runningOver", "minutes"])\ndf = df.drop_duplicates()`}</pre>],
-      ["DAX measures", "One definition for each number, so every chart agrees.",
-        <pre key="d">{`Total_Runs =\nSUM('clean_data'[runs])`}</pre>],
+      ["DAX measures", "Strike rate from total runs and balls, never an average of averages.",
+        <pre key="d">{`Strike Rate = 100 *\nDIVIDE(\n  SUM(clean_data[runs]),\n  SUM(clean_data[ballsFaced]))`}</pre>],
       ["Dashboard", "Four headline figures and three charts, ready to explore.", <Dashboard key="s" />],
     ],
   },
@@ -102,7 +103,8 @@ export default function Explode({ role }) {
   const x = useTransform(p, [0.04, 0.36, 0.66, 0.95], still || !wide ? [wide ? -190 : 0, wide ? -190 : 0, wide ? -190 : 0, wide ? -190 : 0] : [0, -190, -190, 0], soft);
 
   return (
-    <section ref={box} className="explode" aria-label={title}>
+    <section ref={box} className={`explode explode-${role}`} aria-label={title}>
+      {role === "data" && <Tide />}
       <div className="explode-pin">
         <Title className="wrap">{title}</Title>
         <div className="explode-stage">

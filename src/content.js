@@ -7,6 +7,7 @@ import mindlytics from "./assets/mindlytics.webp";
 import dayflow from "./assets/dayflow-wide.webp";
 import parcelswift from "./assets/parcelswift.webp";
 import purakamLogo from "./assets/logo-purakam.webp";
+import iplScreen from "./assets/ipl-powerbi.webp";
 import parcelLogo from "./assets/logo-parcelswift.webp";
 import dayflowLogo from "./assets/logo-dayflow.webp";
 import mindlyticsLogo from "./assets/logo-mindlytics.webp";
@@ -41,34 +42,41 @@ const projects = {
     year: "2026",
     tools: ["Python", "Pandas", "SQL", "Excel"],
     points: [
-      "Ruled out late delivery as a refund driver (p = 0.54) across 100K orders in a public Kaggle dataset, with a chi-square test in Python.",
-      "Sized wrong and missing items at 34% of refunds, about 15.5K orders and INR 9.2M, by segmenting complaints in SQL and Pandas.",
-      "Flagged 4 data-quality risks, including corrupted timestamps, by validating every field before analysis.",
+      "Tested 100K orders from a public Kaggle dataset with a chi-square test in Python.",
+      "Split refunds by complaint, platform and category in SQL and Pandas.",
+      "Checked every field first and reported 4 data-quality risks, including corrupted timestamps.",
     ],
+    found: "46.1% of late orders were refunded, against 45.8% of on-time ones (p = 0.54). The six complaint types are almost evenly split too, at 16–17% each.",
+    next: "Don't pay for faster delivery to cut refunds. No single complaint fixes it either, so first confirm how a refund gets recorded.",
+    caution: "The data looks synthetic: every order rated 1 or 2 is marked as a refund, and no other order is. It shows my method, not a real company's results.",
     code: `${github}/delivery_refund`,
   },
   ipl: {
     name: "IPL Batting Performance Dashboard",
     short: "Sixteen seasons of batting, cleaned and made easy to compare.",
+    screen: iplScreen,
+    screenAlt: "The IPL dashboard in Power BI: 305K runs, a 129.29 strike rate, and charts by batter and venue",
     year: "2026",
     tools: ["Power BI", "DAX", "Python", "Pandas"],
     points: [
-      "Summarised 305K runs across 1K+ matches (2008–2023) in one Power BI dashboard.",
       "Cleaned 15,720 batting innings in Pandas.",
-      "Built DAX measures for runs, sixes and strike rate.",
+      "Built a Power BI dashboard of 305K runs from 1,024 matches (2008–2023), with DAX measures for runs, sixes and strike rate.",
     ],
+    found: "Scoring has sped up, from 121 runs per 100 balls in 2013 to 142 in 2023. The batter with the most runs isn't the fastest: Virat Kohli scores at 130, Andre Russell at 174.",
+    next: "Compare batters within the same season, with a minimum number of balls faced. Career totals favour long careers over fast scoring.",
     code: `${github}/IPL`,
   },
   superstore: {
     name: "Superstore Sales Dashboard",
-    short: "Where $1.6M of sales came from, by region, month and payment mode.",
+    short: "Sales jumped in 2020, but profit didn't keep up.",
     year: "2026",
     tools: ["Power BI", "DAX"],
     points: [
-      "Tracked $1.6M sales and $175K profit across 4 regions, with 2019 vs 2020 monthly trends.",
-      "Identified the West region (33%) and cash on delivery (43%) as the largest shares of sales.",
-      "Built it as an interactive Power BI dashboard with DAX.",
+      "Built an interactive Power BI dashboard with DAX for $1.6M sales, $175K profit and 22K items across 4 regions.",
+      "Compared 2019 and 2020 by month, and broke sales down by region, segment, category and payment mode.",
     ],
+    found: "Sales grew about 75% in 2020, from $0.57M to $1.0M, but profit grew only about 15%. The margin fell from about 14% to 9%.",
+    next: "Find what cut the margin, starting with discounts and product mix, before spending to grow sales further.",
   },
   purakam: {
     logo: purakamLogo,
@@ -93,7 +101,7 @@ const projects = {
     image: parcelswift,
     imageAlt: "ParcelSwift homepage, with a parcel waiting beside a delivery auto in a small 3D city",
     short: "Door-to-door parcel delivery, with a 3D city that carries the parcel as you scroll.",
-    year: "2025, rebuilt in 2026",
+    year: "2025",
     tools: ["React", "Three.js", "Node.js", "Express", "MongoDB", "Google Maps APIs"],
     points: [
       "Built a homepage in Three.js where scrolling carries a parcel through a small 3D city.",
@@ -237,7 +245,8 @@ const usedIn = {
   MongoDB: "parcel",
   "Power BI": "ipl superstore",
   DAX: "ipl superstore",
-  "KPI cards": "ipl",
+  "KPI definition": "refund",
+  "Window functions": "refund",
   "Year-on-year analysis": "superstore",
   Matplotlib: "refund",
   XLOOKUP: "exxat",
@@ -289,15 +298,15 @@ export const roles = {
     label: "Data",
     title: "BI & Data Analyst",
     intro:
-      "Product Analyst at Exxat in Vadodara. I clean and validate client data with Python and SQL, build Power BI dashboards, and automate the checks that slow a team down.",
+      "Product Analyst at Exxat in Vadodara. I turn messy client data into checked, usable records with SQL, Python and Excel, and build Power BI dashboards that show what to do next.",
     main: pick("refund", "ipl", "superstore"),
-    other: pick("mindlytics", "dayflow", "parcel", "purakam"),
+    other: pick("mindlytics", "dayflow"),
     daily:
       "Day to day I investigate client data tickets with read-only SQL on MySQL and record counts from Azure Cosmos DB, and validate records in Excel.",
     skills: [
       ["Data analysis", "Data cleaning", "EDA", "Hypothesis testing", "Data validation", "KPI definition", "Ad-hoc reporting"],
-      ["SQL and databases", "SQL", "MySQL", "Azure Cosmos DB", "MongoDB", "Joins", "CTEs", "Window functions"],
-      ["BI and charts", "Power BI", "DAX", "KPI cards", "Cross-filtering", "Year-on-year analysis", "Matplotlib"],
+      ["SQL and databases", "SQL", "MySQL", "Azure Cosmos DB", "Window functions", "Joins", "CTEs"],
+      ["BI and charts", "Power BI", "DAX", "Year-on-year analysis", "Cross-filtering", "Matplotlib"],
       ["Excel", "XLOOKUP", "INDEX-MATCH", "VLOOKUP", "Conditional formatting"],
       ["Python and tools", "Python", "Pandas", "NumPy", "openpyxl", "JavaScript", "Git and GitHub", "Postman"],
     ],

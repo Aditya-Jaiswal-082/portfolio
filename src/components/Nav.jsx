@@ -12,6 +12,9 @@ const links = [
   ["contact", "Contact", "M5 5.500h14A1.500 1.500 0 0 1 20.500 7v10a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 17V7A1.500 1.500 0 0 1 5 5.500ZM4 7l8 6l8-6"],
 ];
 
+// The data view shows experience before projects, so its menu does too
+const dataLinks = [0, 2, 1, 3, 4].map((i) => links[i]);
+
 // Icon, gap and side padding of the open item, without its name
 const FRAME = 62;
 
@@ -21,8 +24,9 @@ function useWidths(bar) {
   const [size, setSize] = useState(null);
   useLayoutEffect(() => {
     const measure = () => {
-      const names = [...bar.current.querySelectorAll(".nav-label > span")].map((el) => el.offsetWidth);
-      const widest = Math.max(...names) + FRAME;
+      const names = {};
+      for (const el of bar.current.querySelectorAll(".nav-label > span")) names[el.closest("a").dataset.id] = el.offsetWidth;
+      const widest = Math.max(...Object.values(names)) + FRAME;
       const tiny = innerWidth < 350; // no room for Home
       const count = links.length + (tiny ? 0 : 1);
       const closed = innerWidth > 820 ? 56 : Math.min(48, (innerWidth - 34 - widest) / (count - 1));
@@ -36,7 +40,7 @@ function useWidths(bar) {
   return size;
 }
 
-export default function Nav({ theme, onTheme }) {
+export default function Nav({ role, theme, onTheme }) {
   const [active, setActive] = useState("top");
   const bar = useRef(null);
   const chosen = useRef(0); // while a tap is still scrolling the page
@@ -49,7 +53,11 @@ export default function Nav({ theme, onTheme }) {
     const update = () => {
       frame = 0;
       if (chosen.current) return;
-      const passed = links.filter(([id]) => document.getElementById(id).getBoundingClientRect().top <= innerHeight * 0.42);
+      // The last section to have come up past this line, whatever their order
+      const passed = links
+        .map(([id]) => [id, document.getElementById(id).getBoundingClientRect().top])
+        .filter(([, top]) => top <= innerHeight * 0.42)
+        .sort((a, b) => a[1] - b[1]);
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
       setActive(atEnd ? "contact" : (passed.at(-1)?.[0] ?? "top"));
     };
@@ -87,9 +95,10 @@ export default function Nav({ theme, onTheme }) {
     };
   }, []);
 
-  const shown = size?.tiny ? links.slice(1) : links;
+  const list = role === "data" ? dataLinks : links;
+  const shown = size?.tiny ? list.slice(1) : list;
   const at = shown.findIndex(([id]) => id === active);
-  const open = size && at >= 0 ? size.names[links.length - shown.length + at] + FRAME : 0;
+  const open = size && at >= 0 ? size.names[active] + FRAME : 0;
   const closed = size ? (size.inner - open) / (size.count - (open ? 1 : 0)) : 48;
 
   return (
@@ -103,7 +112,7 @@ export default function Nav({ theme, onTheme }) {
       <Glass className="pill">
         <div ref={bar} className="nav-bar" style={size && { width: size.inner }}>
           <span className="nav-here" style={{ width: open, transform: `translateX(${Math.max(0, at) * closed}px)`, opacity: open ? 1 : 0 }} />
-          {links.map(([id, label, icon], i) => {
+          {list.map(([id, label, icon]) => {
             const here = id === active;
             return (
               <a
@@ -116,7 +125,7 @@ export default function Nav({ theme, onTheme }) {
                 style={{ width: here && open ? open : closed }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
-                <span className="nav-label" style={{ width: here && size ? size.names[i] + 8 : 0 }}><span>{label}</span></span>
+                <span className="nav-label" style={{ width: here && size ? size.names[id] + 8 : 0 }}><span>{label}</span></span>
               </a>
             );
           })}

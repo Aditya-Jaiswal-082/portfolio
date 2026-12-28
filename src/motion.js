@@ -2,30 +2,49 @@
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Whether an element is on screen, worked out from its real position. An
+// IntersectionObserver alone isn't enough: inside a frame, browsers can report
+// everything as hidden during a view transition and never correct it.
+export const onScreen = (el, margin = 0) => {
+  const box = el.getBoundingClientRect();
+  return box.height > 0 && box.bottom > -margin && box.top < innerHeight + margin;
+};
+
+// Calls back whenever the element may have come into view.
+export function whenSeen(el, wake, margin = 0) {
+  const seen = new IntersectionObserver(wake, { rootMargin: `${margin}px` });
+  seen.observe(el);
+  addEventListener("scroll", wake, { passive: true });
+  addEventListener("resize", wake);
+  return () => {
+    seen.disconnect();
+    removeEventListener("scroll", wake);
+    removeEventListener("resize", wake);
+  };
+}
+
 // Runs a function on every frame, only while the element is on screen.
 // It gets the time, and how far the page scrolled since the last frame.
-export function whileSeen(el, step, margin = "80px") {
+export function whileSeen(el, step, margin = 80) {
   let frame = 0;
   let lastY = scrollY;
   const tick = (now) => {
+    frame = 0;
+    if (!onScreen(el, margin)) return;
     const moved = Math.max(-120, Math.min(120, scrollY - lastY));
     lastY = scrollY;
     step(now, moved);
     frame = requestAnimationFrame(tick);
   };
-  const seen = new IntersectionObserver(
-    ([entry]) => {
-      cancelAnimationFrame(frame);
-      if (!entry.isIntersecting) return;
-      lastY = scrollY;
-      frame = requestAnimationFrame(tick);
-    },
-    { rootMargin: margin }
-  );
-  seen.observe(el);
+  const wake = () => {
+    if (frame) return;
+    lastY = scrollY;
+    frame = requestAnimationFrame(tick);
+  };
+  const stop = whenSeen(el, wake, margin);
   return () => {
     cancelAnimationFrame(frame);
-    seen.disconnect();
+    stop();
   };
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { SIZE } from "./Logo";
+import { onScreen, whenSeen } from "../motion";
 import { sampleLogo, sampleShape } from "../particles";
 import { stage } from "../stage";
 
@@ -17,7 +18,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 // Changing role, in milliseconds: turn into the new shape, hold it until the
 // ink has passed, then go back to being the logo.
 const TURN = 260;
-const HOLD = 1350;
+const HOLD = 1700;
 const RETURN = 520;
 const LATE = 700;
 
@@ -49,7 +50,7 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     const parts = spots.map(([hx, hy, colour]) => {
       const angle = Math.random() * Math.PI * 2;
       const far = 0.5 + Math.random() * 0.8;
-      return { hx, hy, colour, sx: Math.cos(angle) * far, sy: Math.sin(angle) * far, late: Math.random() * 0.45, x: null, y: 0, vx: 0, vy: 0, seed: Math.random() * 7 };
+      return { hx, hy, colour, sx: Math.cos(angle) * far, sy: Math.sin(angle) * far, late: Math.random() * 0.45, x: null, y: 0, vx: 0, vy: 0, turn: 0, seed: Math.random() * 7 };
     }).sort((a, b) => a.colour - b.colour);
     const places = { data: sampleShape("data", parts), dev: sampleShape("dev", parts) };
     let turn = null; // { shape, start } while the logo is something else
@@ -65,7 +66,6 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     let pulls = [];
     let threads = [];
     let frame = 0;
-    let visible = true;
 
     const measure = () => {
       const box = canvas.getBoundingClientRect();
@@ -106,10 +106,9 @@ export default function HeroFx({ theme, role, slot, name, area }) {
       const k = mix(from.k, to.k, home);
       const lw = SIZE[0] * k;
       const lh = SIZE[1] * k;
-      const speed = Math.min(26, Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py));
       const moveX = pointer.x - pointer.px;
       const moveY = pointer.y - pointer.py;
-      const radius = Math.max(56, lw * 0.2);
+      const radius = Math.max(42, lw * 0.145);
       const [ink, coral, blue] = live.current.colours;
       const paint = [ink, coral, blue, "#f2f3f5"];
       const dot = Math.max(1.5, Math.sqrt((lw * lh * 0.36) / parts.length) * 0.92);
@@ -119,15 +118,31 @@ export default function HeroFx({ theme, role, slot, name, area }) {
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
         const g = ease(Math.max(0, Math.min(1, (stage.gather * 1.45 - p.late) / 1)));
-        const sway = calm ? 0 : Math.sin(now * 0.0011 + p.seed * 3) * 1.1;
-        let tx = mix(cx + p.sx * w * 0.7, cx + p.hx * lw, g) + sway;
-        let ty = mix(cy + p.sy * h * 0.7, cy + p.hy * lh, g) + sway * 0.7;
+        // At rest, every particle keeps turning in a tiny circle of its own
+        const spin = now * 0.0016 + p.seed * 3;
+        const orbit = calm ? 0 : lw * 0.004;
+        let tx = mix(cx + p.sx * w * 0.7, cx + p.hx * lw, g) + Math.cos(spin) * orbit;
+        let ty = mix(cy + p.sy * h * 0.7, cy + p.hy * lh, g) + Math.sin(spin) * orbit;
         if (turn) {
           const m = ease(clamp(age / TURN)) * (1 - ease(clamp((age - HOLD - (p.late / 0.45) * LATE) / RETURN)));
           const [mx, my] = turn.shape[i];
           tx = mix(tx, cx + mx * side, m);
           ty = mix(ty, cy + my * side, m);
         }
+        // A whirlpool: particles whose place is near the pointer circle it for
+        // as long as it stays. The ones closest to it go round fastest.
+        const ox = tx - pointer.x;
+        const oy = ty - pointer.y;
+        const away = Math.hypot(ox, oy);
+        if (!calm && away < radius) {
+          const near = 1 - away / radius;
+          p.turn = (p.turn + steps * 0.05 * (0.25 + near)) % (Math.PI * 2);
+          const angle = Math.atan2(oy, ox) + p.turn;
+          const ring = away + near * radius * 0.5;
+          const pull = Math.min(1, near * 4);
+          tx = mix(tx, pointer.x + Math.cos(angle) * ring, pull);
+          ty = mix(ty, pointer.y + Math.sin(angle) * ring, pull);
+        } else p.turn = 0;
         if (p.x === null || calm) {
           p.x = tx;
           p.y = ty;
@@ -136,14 +151,12 @@ export default function HeroFx({ theme, role, slot, name, area }) {
         for (let n = calm ? 0 : steps; n > 0; n--) {
           p.vx += (tx - p.x) * 0.06;
           p.vy += (ty - p.y) * 0.06;
-          // Liquid: particles are pushed out and dragged along by the pointer
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const d = Math.hypot(dx, dy);
-          if (d < radius && d > 0.01) {
+          // and a moving pointer drags the liquid along with it
+          const d = Math.hypot(p.x - pointer.x, p.y - pointer.y);
+          if (d < radius) {
             const f = (1 - d / radius) ** 2;
-            p.vx += (dx / d) * f * 5 + moveX * f * 0.22 - (dy / d) * f * speed * 0.1;
-            p.vy += (dy / d) * f * 5 + moveY * f * 0.22 + (dx / d) * f * speed * 0.1;
+            p.vx += moveX * f * 0.22;
+            p.vy += moveY * f * 0.22;
           }
           p.vx *= 0.8;
           p.vy *= 0.8;
@@ -247,14 +260,12 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     const tick = (now) => {
       const steps = Math.max(1, Math.min(4, Math.round((now - last) / 16.7)));
       last = now;
-      // A finger that has stopped sending moves is no longer there
-      if (pointer.touch && now - pointer.at > 600) onLeave();
       ctx.clearRect(0, 0, w, h);
       drawLogo(now, steps);
       if (mouse && !calm && stage.home === 1) drawVenom(now);
       pointer.px = pointer.x;
       pointer.py = pointer.y;
-      frame = visible && !calm ? requestAnimationFrame(tick) : 0;
+      frame = !calm && onScreen(canvas) ? requestAnimationFrame(tick) : 0;
     };
     const wake = () => {
       if (!frame) frame = requestAnimationFrame(tick);
@@ -263,7 +274,6 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     const onMove = (e) => {
       const box = canvas.getBoundingClientRect();
       pointer.touch = e.pointerType !== "mouse";
-      pointer.at = performance.now();
       pointer.x = e.clientX - box.left;
       pointer.y = e.clientY - box.top;
       if (!pointer.inside) {
@@ -285,11 +295,7 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     });
     sizes.observe(area.current);
     sizes.observe(slot.current);
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) wake();
-    });
-    seen.observe(canvas);
+    const unwatch = calm ? () => {} : whenSeen(canvas, wake);
     document.fonts?.ready.then(() => {
       measure();
       wake();
@@ -302,15 +308,14 @@ export default function HeroFx({ theme, role, slot, name, area }) {
     live.current.wake = wake;
     live.current.measure = measure;
     live.current.turnInto = (shape) => {
+      if (pointer.touch) onLeave(); // the tap on the switch may never report its end
       if (!calm) turn = { shape: places[shape], start: performance.now() };
-      const box = canvas.getBoundingClientRect();
-      visible = box.bottom > 0 && box.top < innerHeight;
       wake();
     };
     return () => {
       cancelAnimationFrame(frame);
       sizes.disconnect();
-      seen.disconnect();
+      unwatch();
       removeEventListener("pointermove", onMove);
       removeEventListener("pointerdown", onMove);
       removeEventListener("pointerup", onUp);

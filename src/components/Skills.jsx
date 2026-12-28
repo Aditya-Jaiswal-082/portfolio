@@ -46,7 +46,7 @@ export default function Skills({ role }) {
       <Tide />
       <div className="wrap">
         <Title>Skills</Title>
-        <p className="skills-hint">Pick a skill to see where I used it, or grab one and throw it.</p>
+        <p className="skills-hint">Pick a skill to see where I used it{role === "dev" ? ", or grab one and throw it" : ""}.</p>
         <div className="skills-grid">
           {!small && <Proof skill={picked} />}
           <div className="groups" ref={box}>

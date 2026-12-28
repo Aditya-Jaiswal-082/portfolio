@@ -52,7 +52,14 @@ export default function Case({ project, from, onClose }) {
         <button type="button" className="case-close" aria-label="Close" autoFocus onClick={close}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <Cover project={project} />
+        {project.screen ? (
+          <figure className="case-screen">
+            <img src={project.screen} alt={project.screenAlt} />
+            <figcaption>My dashboard in Power BI</figcaption>
+          </figure>
+        ) : (
+          <Cover project={project} />
+        )}
         <div className="case-text">
           {project.logo && <img className="case-logo" src={project.logo} alt="" />}
           <h3>{project.name}</h3>
@@ -60,6 +67,13 @@ export default function Case({ project, from, onClose }) {
           <ul>
             {project.points.map((point) => <li key={point}>{point}</li>)}
           </ul>
+          {project.found && (
+            <dl className="case-notes">
+              <div><dt>What I found</dt><dd>{project.found}</dd></div>
+              <div><dt>What I&apos;d do next</dt><dd>{project.next}</dd></div>
+              {project.caution && <div><dt>About the data</dt><dd>{project.caution}</dd></div>}
+            </dl>
+          )}
           <p className="case-tools">Built with {project.tools.join(", ")} in {project.year}.</p>
           <div className="actions">
             {project.live && <a className="button solid" href={project.live} {...external}>Open live site</a>}

@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useSmall } from "../useSmall";
 import Dashboard from "./Dashboard";
 
-const complaints = [["Wrong item", 7738, 1], ["Items missing", 7737, 1], ["Rude delivery person", 7643], ["Very late", 7592], ["Not fresh", 7580], ["Horrible experience", 7529]];
+const complaints = [["Wrong item", 7738], ["Items missing", 7737], ["Rude delivery person", 7643], ["Very late", 7592], ["Not fresh", 7580], ["Horrible experience", 7529]];
 
 const Refund = () => (
-  <svg viewBox="0 0 1280 800" role="img" aria-label="45.8% of on-time orders and 46.1% of late orders ended in a refund. Wrong and missing items are the two largest complaints.">
+  <svg viewBox="0 0 1280 800" role="img" aria-label="45.8% of on-time orders and 46.1% of late orders ended in a refund. Refunds are split almost evenly between six complaints.">
     <rect width="1280" height="800" className="dash-page" />
     <rect x="40" y="36" width="1200" height="270" rx="10" className="dash-box" />
     <text x="72" y="88" className="dash-title big">Late orders are refunded about as often as on-time ones</text>
@@ -17,34 +17,50 @@ const Refund = () => (
       </g>
     ))}
     <rect x="40" y="326" width="1200" height="438" rx="10" className="dash-box" />
-    <text x="72" y="380" className="dash-title big">Refunds by complaint</text>
-    {complaints.map(([label, count, hot], i) => (
+    <text x="72" y="380" className="dash-title big">Refunds by complaint, almost evenly split</text>
+    {complaints.map(([label, count], i) => (
       <g key={label} transform={`translate(72 ${404 + i * 57})`}>
         <text y="33" className="dash-text big">{label}</text>
-        <rect x="330" width={(count / 7738) * 660} height="44" className={hot ? "dash-hot" : "dash-bar"} />
+        <rect x="330" width={(count / 7738) * 660} height="44" className="dash-bar" />
         <text x={350 + (count / 7738) * 660} y="33" className="dash-text big">{count.toLocaleString("en")}</text>
       </g>
     ))}
   </svg>
 );
 
+// Monthly sales in thousands of dollars, read from the Power BI chart
+const sales = {
+  2019: [19, 21, 52, 39, 52, 41, 39, 33, 74, 44, 79, 79],
+  2020: [55, 53, 63, 52, 66, 68, 61, 77, 119, 90, 132, 165],
+};
+const line = (values) => values.map((v, i) => `${i ? "L" : "M"}${90 + i * 58} ${690 - v * 2.4}`).join("");
+
 const Superstore = () => (
-  <svg viewBox="0 0 1280 800" role="img" aria-label="$1.6M sales and $175K profit. The West region made 33% of sales and cash on delivery made 43%.">
+  <svg viewBox="0 0 1280 800" role="img" aria-label="$1.6M sales, 22K items and $175K profit. Sales were higher in every month of 2020 than in 2019, while the profit margin fell from about 14% to 9%.">
     <rect width="1280" height="800" className="dash-page" />
-    {[["Sales", "$1.6M"], ["Profit", "$175K"]].map(([label, value], i) => (
-      <g key={label} transform={`translate(${40 + i * 608} 36)`}>
-        <rect width="592" height="250" rx="10" className="dash-box" />
-        <text x="36" y="150" className="dash-num big">{value}</text>
-        <text x="40" y="208" className="dash-text big">{label}</text>
+    {[["Sales", "$1.6M"], ["Items sold", "22K"], ["Profit", "$175K"]].map(([label, value], i) => (
+      <g key={label} transform={`translate(${40 + i * 408} 36)`}>
+        <rect width="384" height="184" rx="10" className="dash-box" />
+        <text x="32" y="104" className="dash-num big">{value}</text>
+        <text x="35" y="152" className="dash-text big">{label}</text>
       </g>
     ))}
-    {[["Region", "West", 33], ["Payment mode", "Cash on delivery", 43]].map(([title, label, value], i) => (
-      <g key={title} transform={`translate(40 ${306 + i * 236})`}>
-        <rect width="1200" height="222" rx="10" className="dash-box" />
-        <text x="36" y="60" className="dash-title big">{title}</text>
-        <rect x="36" y="88" width="1128" height="60" className="dash-bar" />
-        <rect x="36" y="88" width={value * 11.280} height="60" className="dash-hot" />
-        <text x="36" y="192" className="dash-text big">{label}, {value}% of sales</text>
+    <rect x="40" y="244" width="792" height="520" rx="10" className="dash-box" />
+    <text x="72" y="300" className="dash-title big">Sales by month</text>
+    <path d="M90 690H728" className="dash-axis" />
+    <path d={line(sales[2019])} className="dash-line" />
+    <path d={line(sales[2020])} className="dash-line hot" />
+    <text x="742" y={690 - 79 * 2.4 + 10} className="dash-text big">2019</text>
+    <text x="742" y={690 - 165 * 2.4 + 10} className="dash-title big">2020</text>
+    <text x="90" y="738" className="dash-text big">Jan</text>
+    <text x="728" y="738" textAnchor="end" className="dash-text big">Dec</text>
+    <rect x="856" y="244" width="384" height="520" rx="10" className="dash-box" />
+    <text x="888" y="300" className="dash-title big">Profit margin</text>
+    {[["2019", 14, "dash-bar"], ["2020", 9, "dash-hot"]].map(([label, value, style], i) => (
+      <g key={label} transform={`translate(${892 + i * 172} 0)`}>
+        <rect y={690 - value * 21} width="140" height={value * 21} className={style} />
+        <text x="70" y={672 - value * 21} textAnchor="middle" className="dash-title big">{value}%</text>
+        <text x="70" y="738" textAnchor="middle" className="dash-text big">{label}</text>
       </g>
     ))}
   </svg>
@@ -79,7 +95,7 @@ const Compact = ({ title, tiles, bars }) => (
 const compact = {
   refund: { title: "Orders refunded", bars: [["On time", "45.8%", 45.8], ["Late", "46.1%", 46.1, 1]] },
   ipl: { title: "IPL batting, 2008–2023", tiles: [["Runs", "305K"], ["Sixes", "11.8K"]], bars: [["V Kohli", "7,263", 100, 1], ["S Dhawan", "6,617", 91]] },
-  superstore: { title: "Superstore sales", tiles: [["Sales", "$1.6M"], ["Profit", "$175K"]], bars: [["West region", "33%", 33, 1], ["Cash on delivery", "43%", 43]] },
+  superstore: { title: "Superstore sales", tiles: [["Sales", "$1.6M"], ["Profit", "$175K"]], bars: [["Margin 2019", "14%", 90], ["Margin 2020", "9%", 58, 1]] },
 };
 
 const drawn = { refund: Refund, ipl: Dashboard, superstore: Superstore };

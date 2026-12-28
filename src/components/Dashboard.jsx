@@ -1,13 +1,14 @@
 // The IPL dashboard, redrawn from the Power BI file: same four cards and three
-// charts in the same places, with figures worked out from clean_data.csv.
+// charts in the same places, with figures worked out from clean_data.csv. Strike
+// rate is total runs / total balls, not the average of each innings.
 
 const players = [
   ["Virat Kohli", 5586, 7263], ["Shikhar Dhawan", 5203, 6617], ["Rohit Sharma", 4776, 6211], ["David Warner", 4572, 6397],
   ["Suresh Raina", 4043, 5528], ["Robin Uthappa", 3799, 4952], ["MS Dhoni", 3739, 5082], ["Ajinkya Rahane", 3565, 4400],
   ["Ambati Rayudu", 3409, 4348], ["Gautam Gambhir", 3404, 4217], ["AB de Villiers", 3403, 5162], ["Dinesh Karthik", 3403, 4516],
 ];
-const venues = [["Brabourne", 123], ["Mohali", 116.4], ["Bengaluru", 115.9], ["Kolkata", 115.6], ["Delhi", 115], ["Mumbai", 112.8], ["Chennai", 110.4], ["Jaipur", 109.2]];
-const cards = [["Total runs", "305K"], ["Avg strike rate", "111.5"], ["Total matches", "1,024"], ["Total sixes", "11.8K"]];
+const venues = [["Brabourne", 139.8], ["Bengaluru", 136.8], ["Mohali", 134.4], ["Wankhede", 133.5], ["Delhi", 131.6], ["Kolkata", 130.7], ["Jaipur", 125.7], ["Chennai", 125.3]];
+const cards = [["Total runs", "305K"], ["Strike rate", "129.3"], ["Total matches", "1,024"], ["Total sixes", "11.8K"]];
 
 export default function Dashboard() {
   return (
@@ -43,9 +44,10 @@ export default function Dashboard() {
       <g transform="translate(920 206)">
         <rect width="320" height="558" rx="10" className="dash-box" />
         <text x="24" y="42" className="dash-title">Strike rate by venue</text>
+        <text x="24" y="70" className="dash-text">Main home grounds</text>
         {venues.map(([name, rate], i) => (
           <g key={name} transform={`translate(${26 + i * 34.500} 0)`}>
-            <rect y={418 - rate * 2.7} width="26" height={rate * 2.7} className={i ? "dash-bar" : "dash-hot"} />
+            <rect y={418 - rate * 2.4} width="26" height={rate * 2.4} className={i ? "dash-bar" : "dash-hot"} />
             <text transform="translate(19 432) rotate(90)" className="dash-text">{name}</text>
           </g>
         ))}

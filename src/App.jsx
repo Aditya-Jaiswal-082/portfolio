@@ -53,7 +53,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    document.title = role === "dev" ? "Aditya Jaiswal, full stack developer" : "Aditya Jaiswal, BI and data analyst";
+    document.title = role === "dev" ? "Aditya Jaiswal, full stack developer" : "Aditya Jaiswal | BI & Data Analyst in Vadodara";
   }, [role]);
 
   const changeRole = (next, origin) => {
@@ -68,13 +68,24 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       {stage !== "site" && <Intro onReveal={reveal} onDone={endIntro} />}
-      <Nav theme={theme} onTheme={changeTheme} />
+      <Nav role={role} theme={theme} onTheme={changeTheme} />
       <main inert={stage !== "site"}>
         <Hero role={role} onRole={changeRole} shown={stage !== "intro"} theme={theme} />
         {role === "dev" && <Services />}
-        <Explode key={role} role={role} />
-        <Work role={role} onRole={changeRole} />
-        <Experience role={role} />
+        {/* Hiring teams get results first. Clients see how a project works first. */}
+        {role === "data" ? (
+          <>
+            <Experience role={role} />
+            <Work role={role} onRole={changeRole} />
+            <Explode key={role} role={role} />
+          </>
+        ) : (
+          <>
+            <Explode key={role} role={role} />
+            <Work role={role} onRole={changeRole} />
+            <Experience role={role} />
+          </>
+        )}
         <Skills role={role} />
         <Contact role={role} />
       </main>
