@@ -19,7 +19,7 @@ function Proof({ skill }) {
             {usesOf(skill).map((u) => (
               <li key={u.name}>
                 <a href={u.href} {...(u.href.startsWith("#") ? {} : external)}>
-                  {u.logo && <img src={u.logo} alt="" />}
+                  {u.logo && <img src={u.logo} alt={`${u.name} logo`} />}
                   <span><b>{u.name}</b>{u.note}</span>
                 </a>
               </li>

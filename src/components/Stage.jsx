@@ -23,7 +23,7 @@ function Card({ project, i, at, lift, lean, width, shift, last, focused, flat, o
     <motion.article className="card" style={{ width, marginLeft: -width / 2, x, z, rotateY, zIndex, scale, boxShadow }} aria-hidden={!focused}>
       <button type="button" className="card-hit" tabIndex={focused ? 0 : -1} aria-label={`${project.name}, open details`} onClick={(e) => onPress(i, e.currentTarget)}>
         <span className="card-top">
-          {project.logo && <img src={project.logo} alt="" draggable="false" />}
+          {project.logo && <img src={project.logo} alt={`${project.name} logo`} draggable="false" />}
           <span className="card-name">{project.name}</span>
         </span>
         <Cover project={project} />

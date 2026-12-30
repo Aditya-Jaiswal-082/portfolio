@@ -26,7 +26,7 @@ export default function Work({ role, onRole }) {
         <ul ref={rows}>
           {view.other.map((p) => (
             <li key={p.id}>
-              {p.logo ? <img src={p.logo} alt="" loading="lazy" /> : <span className="thumb" aria-hidden="true"><Cover project={p} /></span>}
+              {p.logo ? <img src={p.logo} alt={`${p.name} logo`} loading="lazy" /> : <span className="thumb" aria-hidden="true"><Cover project={p} /></span>}
               <span className="other-name">{p.name}</span>
               <span className="other-short">{(role === "data" && p.dataShort) || p.short}</span>
               <span className="other-links">

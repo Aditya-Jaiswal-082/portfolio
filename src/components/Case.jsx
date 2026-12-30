@@ -61,7 +61,7 @@ export default function Case({ project, from, onClose }) {
           <Cover project={project} />
         )}
         <div className="case-text">
-          {project.logo && <img className="case-logo" src={project.logo} alt="" />}
+          {project.logo && <img className="case-logo" src={project.logo} alt={`${project.name} logo`} />}
           <h3>{project.name}</h3>
           <p className="lead">{project.short}</p>
           <ul>

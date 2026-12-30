@@ -42,8 +42,8 @@ const stories = {
             </g>
           ))}
         </svg>],
-      ["Takimo", "A companion whose replies change with your mood.", <img key="c" src={takimo} alt="" />],
-      ["App", "One calm place. What you write is encrypted before it's stored.", <img key="d" src={mindlytics} alt="" />],
+      ["Takimo", "A companion whose replies change with your mood.", <img key="c" src={takimo} alt="Takimo, the Mindlytics companion" />],
+      ["App", "One calm place. What you write is encrypted before it's stored.", <img key="d" src={mindlytics} alt="The Mindlytics app" />],
     ],
   },
 };

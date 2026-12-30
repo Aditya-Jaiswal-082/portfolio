@@ -16,7 +16,7 @@ export const questions = {
   dev: [
     ["Who is Aditya Jaiswal?", "I'm a freelance web developer in Vadodara, Gujarat. I build websites, web apps and mobile apps with React, React Native and Node.js."],
     ["Can I hire you as a freelancer to build my website?", "Yes. I take on business websites, booking platforms, online payments and admin dashboards. Send me a message with what you need and when you need it."],
-    ["Do you work with businesses outside Vadodara?", "Yes. I'm based in Vadodara, and I can work with businesses anywhere in Gujarat or the rest of India online."],
+    ["Do you work with businesses outside Vadodara?", "Yes. I'm based in Vadodara, and I work online with clients in Gujarat, across India and anywhere in the world."],
     ["Can you build a mobile app as well?", "Yes. I can build one app for Android and iPhone, or a web app people install from the browser, like DayFlow AJ."],
     ["Have you delivered a live client project?", "Yes. Purakam is a live platform for booking electricians and repairs at home. I built its website, its mobile app and the system behind both."],
   ],

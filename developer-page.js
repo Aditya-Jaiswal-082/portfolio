@@ -1,7 +1,7 @@
 // What search engines and AI assistants read at /developer. The page itself is
 // the same app opened on the developer view. Keep the facts matching
 // src/content.js.
-export const description = "Aditya Jaiswal is a freelance web developer in Vadodara, Gujarat. Hire him to build a website, booking platform or mobile app for your business. See his live projects.";
+export const description = "Aditya Jaiswal is a freelance web developer in Vadodara, Gujarat. Hire him to build a website, booking platform or mobile app. See his live projects.";
 export const text = `
         <h1>Aditya Jaiswal</h1>
         <p>Aditya Jaiswal is a freelancer, web developer and full stack developer in Vadodara, Gujarat, India. He builds websites, booking platforms, mobile apps and dashboards for businesses. He studied Computer Science Engineering at Parul Institute of Technology, Parul University, and works as a Product Analyst at Exxat. See his <a href="/">BI and data analyst work</a>.</p>

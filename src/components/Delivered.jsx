@@ -27,7 +27,7 @@ export default function Delivered() {
         <article className="study">
           <div className="study-top">
             <div className="study-text">
-              <img src={caseStudy.logo} alt="" className="study-logo" />
+              <img src={caseStudy.logo} alt={`${caseStudy.name} logo`} className="study-logo" />
               <h3>Purakam, client project</h3>
               <p>{caseStudy.intro}</p>
               <a className="button solid" href={caseStudy.live} {...external}>Open purakam.com</a>
@@ -55,7 +55,7 @@ export default function Delivered() {
             <article key={p.name}>
               <img className="delivery-shot" src={p.image} alt={p.imageAlt} loading="lazy" />
               <div className="delivery-name">
-                <img src={p.logo} alt="" loading="lazy" />
+                <img src={p.logo} alt={`${p.name} logo`} loading="lazy" />
                 <h3>{p.name}</h3>
               </div>
               <p>{p.need}</p>

@@ -30,7 +30,7 @@ export default function Install() {
           <div key={run} className="phone-screen">
             <div className="phone-home" aria-hidden="true">
               {Array.from({ length: 11 }, (_, i) => <i key={i} />)}
-              <span><img src={logo} alt="" /></span>
+              <span><img src={logo} alt="DayFlow AJ logo" /></span>
             </div>
             <img className="phone-app" src={screen} alt="DayFlow AJ on a phone, with two of today's three tasks done" />
           </div>
