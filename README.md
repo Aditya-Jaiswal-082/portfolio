@@ -1,4 +1,23 @@
-# Aditya Jaiswal: portfolio
+# Aditya Jaiswal
+
+Data analyst, BI analyst and freelance web developer in Vadodara, Gujarat, India. Product Analyst at Exxat.
+
+- **Data portfolio:** https://jaiswaladitya.vercel.app
+- **Freelance developer portfolio:** https://jaiswaladitya.vercel.app/developer
+- **LinkedIn:** https://linkedin.com/in/adityajaiswaldev
+
+| Project | What it is |
+| --- | --- |
+| [Delivery & refund analysis](https://github.com/Aditya-Jaiswal-082/delivery_refund) | 100,000 orders in Python and SQL |
+| [IPL batting dashboard](https://github.com/Aditya-Jaiswal-082/IPL) | Power BI and Pandas |
+| [Purakam](https://www.purakam.com) | Client project: a live platform for booking home services |
+| [ParcelSwift](https://parcelswift.vercel.app) | Door-to-door parcel delivery |
+| [DayFlow AJ](https://dayflowaj.vercel.app) | Routines, notes and expenses in one app you install from the browser |
+| [Mindlytics](https://mindlytics-1.onrender.com) | A mood companion with check-ins and trends |
+
+## About this repository
+
+The source of the portfolio itself.
 
 React, Vite and Framer Motion. Styles are plain CSS.
 
@@ -41,4 +60,4 @@ The opening plays once per visit, can be skipped, and is off for people who ask 
 ## Two links
 
 - Hiring teams: https://jaiswaladitya.vercel.app
-- Freelance clients: https://jaiswaladitya.vercel.app/?view=dev
+- Freelance clients: https://jaiswaladitya.vercel.app/developer

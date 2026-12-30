@@ -10,15 +10,18 @@ import Intro from "./components/Intro";
 import Work from "./components/Work";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
+import Questions from "./components/Questions";
 import Contact from "./components/Contact";
+import { titles } from "./questions";
 
 const root = document.documentElement;
 
 // index.html decides before the first paint: once per visit, and never for
 // people who ask for less motion.
-// A link ending in ?view=dev or #dev opens on the developer view, so clients
-// and hiring teams can each be sent the right one.
-const firstRole = /[?&]view=dev\b/.test(location.search) || location.hash === "#dev" ? "dev" : "data";
+// /developer opens on the developer view, so clients and hiring teams can each
+// be sent, and find, the right one. Older ?view=dev links still work.
+const hosted = location.protocol.startsWith("http") && /^\/(developer\/?)?$/.test(location.pathname);
+const firstRole = (hosted && location.pathname !== "/") || /[?&]view=dev\b/.test(location.search) || location.hash === "#dev" ? "dev" : "data";
 
 const playIntro = root.hasAttribute("data-intro");
 
@@ -54,7 +57,8 @@ export default function App() {
   };
 
   useEffect(() => {
-    document.title = role === "dev" ? "Aditya Jaiswal, full stack developer" : "Aditya Jaiswal | BI & Data Analyst in Vadodara";
+    document.title = titles[role];
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", `https://jaiswaladitya.vercel.app/${role === "dev" ? "developer" : ""}`);
   }, [role]);
 
   useEffect(inkTaps, []);
@@ -62,7 +66,7 @@ export default function App() {
   const changeRole = (next, origin) => {
     spreadInk(origin, () => setRole(next));
     try {
-      history.replaceState(null, "", next === "dev" ? "?view=dev" : location.pathname);
+      history.replaceState(null, "", hosted ? (next === "dev" ? "/developer" : "/") : next === "dev" ? "?view=dev" : location.pathname);
     } catch {
       // Some previews don't allow changing the address. The view still changes.
     }
@@ -90,6 +94,7 @@ export default function App() {
           </>
         )}
         <Skills role={role} />
+        <Questions key={`questions-${role}`} role={role} />
         <Contact role={role} />
       </main>
       <div className="ink-rim" aria-hidden="true" />

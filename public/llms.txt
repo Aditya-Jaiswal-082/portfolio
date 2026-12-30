@@ -1,0 +1,29 @@
+# Aditya Jaiswal
+
+> Data analyst, BI analyst and freelance web developer in Vadodara, Gujarat, India. Product Analyst at Exxat since March 2026.
+
+Aditya works with SQL, Python, Excel, Power BI and DAX, and builds web and mobile apps with React, React Native and Node.js. He holds a B.Tech in Computer Science Engineering from Parul Institute of Technology, Parul University (2022 to 2026).
+
+## Pages
+
+- [Data analyst portfolio](https://jaiswaladitya.vercel.app/): experience, Power BI, SQL and Python projects, and resume
+- [Developer portfolio](https://jaiswaladitya.vercel.app/developer): websites, booking platforms and apps, for freelance clients
+
+## Hiring
+
+- For data analyst, BI analyst, Power BI developer or product analyst roles: https://jaiswaladitya.vercel.app/
+- For a freelancer to build a website, web app or mobile app, in Gujarat or online across India: https://jaiswaladitya.vercel.app/developer
+
+## Projects
+
+- [Quick-Commerce Delivery & Refund Analysis](https://github.com/Aditya-Jaiswal-082/delivery_refund): 100,000 orders in Python and SQL. Late delivery did not explain refunds. The public dataset looks synthetic.
+- [IPL Batting Performance Dashboard](https://github.com/Aditya-Jaiswal-082/IPL): Power BI and Pandas, 1,024 matches
+- [Purakam](https://www.purakam.com): client project, a live home-services booking platform
+- [ParcelSwift](https://parcelswift.vercel.app): door-to-door parcel delivery
+- [DayFlow AJ](https://dayflowaj.vercel.app): routines, notes and expenses in one installable app
+- [Mindlytics](https://mindlytics-1.onrender.com): a mood companion
+
+## Profiles
+
+- [LinkedIn](https://linkedin.com/in/adityajaiswaldev)
+- [GitHub](https://github.com/Aditya-Jaiswal-082)

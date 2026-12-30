@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:file(Aditya.*\\.pdf|Jaiswal.*\\.pdf)",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}

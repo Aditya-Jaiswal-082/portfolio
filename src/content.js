@@ -316,7 +316,7 @@ export const roles = {
     label: "Dev",
     title: "Full Stack Developer",
     intro:
-      "I build websites, booking platforms and mobile apps for businesses, and take them all the way to a live product. My latest client project, Purakam, takes bookings and online payments.",
+      "I'm a freelance developer in Vadodara, Gujarat. I build websites, booking platforms and mobile apps, and take them all the way to a live product. My latest client project, Purakam, takes bookings and online payments.",
     main: pick("parcel", "purakam", "dayflow", "mindlytics"),
     other: pick("refiner", "tictac", "refund", "ipl"),
     skills: [

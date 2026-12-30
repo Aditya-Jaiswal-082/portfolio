@@ -36,9 +36,17 @@ export default function Work({ role, onRole }) {
             </li>
           ))}
         </ul>
-        <button type="button" className="button" onClick={(e) => onRole(next, centerOf(e.currentTarget))}>
+        <a
+          className="button"
+          href={next === "dev" ? "/developer" : "/"}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            onRole(next, centerOf(e.currentTarget));
+          }}
+        >
           Show {next === "dev" ? "developer" : "data"} projects first
-        </button>
+        </a>
       </div>
       {open && <Case {...open} onClose={() => setOpen(null)} />}
     </section>
